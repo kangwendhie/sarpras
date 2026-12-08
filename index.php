@@ -1,0 +1,42 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/app/bootstrap.php';
+
+if (!is_installed()) {
+    header('Location: install.php');
+    exit;
+}
+
+$routes = require BASE_PATH . '/app/routes.php';
+$route = is_string($_GET['r'] ?? null) ? $_GET['r'] : '';
+if ($route === '') {
+    $route = user() ? 'dashboard' : 'login';
+}
+
+if (!isset($routes[$route])) {
+    abort(404, 'Halaman yang Anda cari tidak tersedia.');
+}
+
+[$class, $method, $public] = $routes[$route] + [2 => false];
+
+if (is_post()) {
+    csrf_verify();
+}
+if (!$public && !user()) {
+    flash('warning', 'Silakan masuk terlebih dahulu.');
+    redirect('login');
+}
+
+try {
+    $class::$method();
+} catch (Throwable $e) {
+    error_log((string)$e);
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    if (cfg('debug')) {
+        throw $e;
+    }
+    abort(500, 'Terjadi kesalahan pada server. Silakan coba lagi atau hubungi administrator.');
+}

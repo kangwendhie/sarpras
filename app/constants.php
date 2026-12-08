@@ -1,0 +1,72 @@
+<?php
+declare(strict_types=1);
+
+/** Peran pengguna. */
+const ROLES = [
+    'admin'     => 'Administrator',
+    'kepsek'    => 'Kepala Sekolah',
+    'sarpras'   => 'Wakasek Bidang Sarpras',
+    'wakasek'   => 'Wakil Kepala Sekolah',
+    'kepala_tu' => 'Kepala Tata Usaha',
+    'kajur'     => 'Ketua Jurusan',
+    'guru'      => 'Guru',
+];
+
+/** Peran yang boleh membuat pengajuan belanja. */
+const ROLES_PENGAJU = ['guru', 'kepala_tu', 'wakasek', 'kajur'];
+
+/** Peran yang boleh melihat seluruh pengajuan & laporan. */
+const ROLES_PIMPINAN = ['admin', 'kepsek', 'sarpras'];
+
+/** Status pengajuan: [label, kelas warna]. */
+const STATUS_PENGAJUAN = [
+    'draft'            => ['Draft', 'secondary'],
+    'menunggu_kajur'   => ['Menunggu Verifikasi Kajur', 'warning'],
+    'menunggu_sarpras' => ['Menunggu Verifikasi Sarpras', 'info'],
+    'revisi'           => ['Perlu Revisi', 'orange'],
+    'disetujui'        => ['Disetujui', 'success'],
+    'ditolak'          => ['Ditolak', 'danger'],
+    'direalisasi'      => ['Direalisasi', 'primary'],
+    'dibatalkan'       => ['Dibatalkan', 'dark'],
+];
+
+const JENIS_PENGAJUAN = [
+    'umum'    => 'Pengajuan Umum',
+    'jurusan' => 'Pengajuan Jurusan',
+];
+
+const JENIS_BARANG = [
+    'barang' => 'Barang',
+    'alat'   => 'Alat',
+];
+
+const PRIORITAS = [
+    'tinggi' => ['Tinggi', 'danger'],
+    'sedang' => ['Sedang', 'warning'],
+    'rendah' => ['Rendah', 'secondary'],
+];
+
+const KONDISI = [
+    'jumlah_baik'         => 'Baik',
+    'jumlah_rusak_ringan' => 'Rusak Ringan',
+    'jumlah_rusak_berat'  => 'Rusak Berat',
+];
+
+/** Label riwayat (log) pengajuan. */
+const LOG_AKSI = [
+    'buat'            => 'Membuat draft pengajuan',
+    'ubah'            => 'Mengubah pengajuan',
+    'ajukan'          => 'Mengirim pengajuan',
+    'ajukan_ulang'    => 'Mengirim ulang pengajuan setelah revisi',
+    'setujui_kajur'   => 'Diverifikasi & disetujui Ketua Jurusan',
+    'tolak_kajur'     => 'Ditolak Ketua Jurusan',
+    'revisi_kajur'    => 'Dikembalikan Ketua Jurusan untuk revisi',
+    'setujui_sarpras' => 'Diverifikasi & disetujui Wakasek Sarpras',
+    'tolak_sarpras'   => 'Ditolak Wakasek Sarpras',
+    'revisi_sarpras'  => 'Dikembalikan Wakasek Sarpras untuk revisi',
+    'realisasi'       => 'Pengadaan direalisasikan',
+    'batal'           => 'Dibatalkan oleh pengaju',
+];
+
+const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+    'Agustus', 'September', 'Oktober', 'November', 'Desember'];

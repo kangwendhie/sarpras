@@ -1,0 +1,88 @@
+<?php
+declare(strict_types=1);
+
+final class AuthController
+{
+    public static function login(): void
+    {
+        if (user()) {
+            redirect('dashboard');
+        }
+        $error = null;
+        $username = '';
+        if (is_post()) {
+            $username = (string)input('username');
+            $lock = (int)($_SESSION['login_lock'] ?? 0);
+            if ($lock > time()) {
+                $error = 'Terlalu banyak percobaan gagal. Coba lagi dalam ' . ($lock - time()) . ' detik.';
+            } elseif (Auth::attempt($username, (string)($_POST['password'] ?? ''))) {
+                unset($_SESSION['login_fail'], $_SESSION['login_lock']);
+                flash('success', 'Selamat datang, ' . rtrim(user()['nama'], '.') . '.');
+                redirect('dashboard');
+            } else {
+                $_SESSION['login_fail'] = (int)($_SESSION['login_fail'] ?? 0) + 1;
+                if ($_SESSION['login_fail'] >= 5) {
+                    $_SESSION['login_lock'] = time() + 60;
+                    $_SESSION['login_fail'] = 0;
+                }
+                $error = 'Nama pengguna atau kata sandi salah.';
+            }
+        }
+        view('auth/login', ['title' => 'Masuk', 'error' => $error, 'username' => $username], 'blank');
+    }
+
+    public static function logout(): void
+    {
+        if (is_post()) {
+            Auth::logout();
+            session_start();
+            flash('success', 'Anda telah keluar.');
+        }
+        redirect('login');
+    }
+
+    public static function profil(): void
+    {
+        $u = user();
+        $errors = [];
+        if (is_post()) {
+            $aksi = input('aksi');
+            if ($aksi === 'profil') {
+                $nama = (string)input('nama');
+                if ($nama === '') {
+                    $errors['nama'] = 'Nama wajib diisi.';
+                }
+                $email = (string)input('email');
+                if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $errors['email'] = 'Format email tidak valid.';
+                }
+                if (!$errors) {
+                    DB::update('users', [
+                        'nama' => $nama, 'nip' => input('nip') ?: null, 'email' => $email ?: null,
+                        'telepon' => input('telepon') ?: null, 'updated_at' => now(),
+                    ], 'id = ?', [$u['id']]);
+                    flash('success', 'Profil berhasil diperbarui.');
+                    redirect('profil');
+                }
+            } elseif ($aksi === 'password') {
+                $lama = (string)($_POST['password_lama'] ?? '');
+                $baru = (string)($_POST['password_baru'] ?? '');
+                if (!password_verify($lama, $u['password'])) {
+                    $errors['password_lama'] = 'Kata sandi lama tidak sesuai.';
+                }
+                if (strlen($baru) < 6) {
+                    $errors['password_baru'] = 'Kata sandi baru minimal 6 karakter.';
+                } elseif ($baru !== (string)($_POST['password_konfirmasi'] ?? '')) {
+                    $errors['password_konfirmasi'] = 'Konfirmasi kata sandi tidak sama.';
+                }
+                if (!$errors) {
+                    DB::update('users', ['password' => password_hash($baru, PASSWORD_DEFAULT), 'updated_at' => now()], 'id = ?', [$u['id']]);
+                    flash('success', 'Kata sandi berhasil diubah.');
+                    redirect('profil');
+                }
+            }
+        }
+        view('auth/profil', ['title' => 'Profil Saya', 'u' => array_merge($u, is_post() && input('aksi') === 'profil'
+            ? array_map('strval', array_intersect_key($_POST, array_flip(['nama', 'nip', 'email', 'telepon']))) : []), 'errors' => $errors]);
+    }
+}

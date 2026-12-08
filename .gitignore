@@ -1,0 +1,8 @@
+/config.php
+/storage/*
+!/storage/.gitkeep
+!/storage/.htaccess
+/assets/uploads/*
+!/assets/uploads/.gitkeep
+!/assets/uploads/.htaccess
+.DS_Store

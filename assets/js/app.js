@@ -1,0 +1,94 @@
+(function () {
+    'use strict';
+
+    const fmt = new Intl.NumberFormat('id-ID');
+    const rupiah = (n) => 'Rp ' + fmt.format(Math.round(n || 0));
+
+    // Konfirmasi sebelum aksi penting: <form data-confirm="..."> atau <button data-confirm="...">
+    document.addEventListener('submit', function (ev) {
+        const form = ev.target;
+        const btn = ev.submitter;
+        const msg = (btn && btn.dataset.confirm) || form.dataset.confirm;
+        if (msg && !window.confirm(msg)) {
+            ev.preventDefault();
+            return;
+        }
+        // Cegah kirim ganda.
+        if (!ev.defaultPrevented && btn && !btn.hasAttribute('data-no-lock')) {
+            setTimeout(() => { btn.disabled = true; }, 0);
+        }
+    });
+
+    // Tabel item pengajuan.
+    const table = document.querySelector('[data-item-table]');
+    if (table) {
+        const body = table.querySelector('tbody');
+        const tpl = document.getElementById('item-row-template');
+        const totalEl = document.querySelector('[data-grand-total]');
+        const countEl = document.querySelector('[data-item-count]');
+
+        const recalc = () => {
+            let total = 0;
+            const rows = body.querySelectorAll('tr.item-row');
+            rows.forEach((tr, i) => {
+                const q = parseFloat(tr.querySelector('[data-qty]').value) || 0;
+                const h = parseFloat(tr.querySelector('[data-price]').value) || 0;
+                tr.querySelector('[data-subtotal]').textContent = rupiah(q * h);
+                tr.querySelector('[data-no]').textContent = i + 1;
+                total += q * h;
+                tr.querySelector('[data-remove]').disabled = rows.length === 1;
+            });
+            if (totalEl) totalEl.textContent = rupiah(total);
+            if (countEl) countEl.textContent = rows.length;
+        };
+
+        document.querySelector('[data-add-item]')?.addEventListener('click', () => {
+            body.appendChild(tpl.content.cloneNode(true));
+            recalc();
+            body.querySelector('tr.item-row:last-child input')?.focus();
+        });
+        body.addEventListener('click', (ev) => {
+            const btn = ev.target.closest('[data-remove]');
+            if (btn && body.querySelectorAll('tr.item-row').length > 1) {
+                btn.closest('tr').remove();
+                recalc();
+            }
+        });
+        body.addEventListener('input', recalc);
+        recalc();
+    }
+
+    // Hitung ulang total disetujui pada form verifikasi sarpras.
+    const verTable = document.querySelector('[data-approve-table]');
+    if (verTable) {
+        const out = document.querySelector('[data-approve-total]');
+        const recalc = () => {
+            let total = 0;
+            verTable.querySelectorAll('[data-approve-qty]').forEach((inp) => {
+                const max = parseInt(inp.max, 10);
+                let q = parseInt(inp.value, 10) || 0;
+                if (q > max) q = max;
+                if (q < 0) q = 0;
+                const sub = q * parseFloat(inp.dataset.price || '0');
+                inp.closest('tr').querySelector('[data-approve-sub]').textContent = rupiah(sub);
+                total += sub;
+            });
+            if (out) out.textContent = rupiah(total);
+        };
+        verTable.addEventListener('input', recalc);
+        recalc();
+    }
+
+    // Tampilkan/sembunyikan pilihan berdasarkan nilai select/checkbox: data-toggle-target="#id" data-toggle-value="x"
+    document.querySelectorAll('[data-toggle-target]').forEach((ctl) => {
+        const target = document.querySelector(ctl.dataset.toggleTarget);
+        if (!target) return;
+        const apply = () => {
+            const on = ctl.type === 'checkbox' ? ctl.checked : ctl.value === ctl.dataset.toggleValue;
+            target.hidden = !on;
+            target.querySelectorAll('input, select, textarea').forEach((el) => { el.disabled = !on; });
+        };
+        ctl.addEventListener('change', apply);
+        apply();
+    });
+})();

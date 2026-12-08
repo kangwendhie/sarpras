@@ -1,0 +1,49 @@
+<?php
+declare(strict_types=1);
+
+/** Peta rute: 'nama' => [Controller, method, publik?] */
+return [
+    'login'  => ['AuthController', 'login', true],
+    'logout' => ['AuthController', 'logout'],
+    'profil' => ['AuthController', 'profil'],
+
+    'dashboard' => ['DashboardController', 'index'],
+
+    'inventaris'         => ['InventarisController', 'index'],
+    'inventaris/form'    => ['InventarisController', 'form'],
+    'inventaris/lihat'   => ['InventarisController', 'lihat'],
+    'inventaris/hapus'   => ['InventarisController', 'hapus'],
+
+    'master'       => ['MasterController', 'index'],
+    'master/simpan' => ['MasterController', 'simpan'],
+    'master/hapus' => ['MasterController', 'hapus'],
+
+    'pengguna'       => ['PenggunaController', 'index'],
+    'pengguna/form'  => ['PenggunaController', 'form'],
+    'pengguna/hapus' => ['PenggunaController', 'hapus'],
+
+    'periode'        => ['PeriodeController', 'index'],
+    'periode/form'   => ['PeriodeController', 'form'],
+    'periode/status' => ['PeriodeController', 'status'],
+    'periode/hapus'  => ['PeriodeController', 'hapus'],
+
+    'pengajuan'          => ['PengajuanController', 'index'],
+    'pengajuan/semua'    => ['PengajuanController', 'semua'],
+    'pengajuan/form'     => ['PengajuanController', 'form'],
+    'pengajuan/lihat'    => ['PengajuanController', 'lihat'],
+    'pengajuan/ajukan'   => ['PengajuanController', 'ajukan'],
+    'pengajuan/batal'    => ['PengajuanController', 'batal'],
+    'pengajuan/hapus'    => ['PengajuanController', 'hapus'],
+    'pengajuan/verifikasi' => ['PengajuanController', 'verifikasi'],
+    'pengajuan/realisasi'  => ['PengajuanController', 'realisasi'],
+    'verifikasi'         => ['PengajuanController', 'antrean'],
+
+    'laporan'            => ['LaporanController', 'index'],
+    'laporan/rekap'      => ['LaporanController', 'rekap'],
+    'laporan/barang'     => ['LaporanController', 'barang'],
+    'laporan/unit'       => ['LaporanController', 'unit'],
+    'laporan/detail'     => ['LaporanController', 'detail'],
+    'laporan/inventaris' => ['LaporanController', 'inventaris'],
+
+    'pengaturan' => ['PengaturanController', 'index'],
+];

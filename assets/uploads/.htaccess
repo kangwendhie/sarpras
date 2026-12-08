@@ -1,0 +1,6 @@
+# Jangan jalankan skrip apa pun dari folder unggahan
+<FilesMatch "\.(php|phtml|phar|php\d)$">
+    Require all denied
+</FilesMatch>
+Options -ExecCGI
+RemoveHandler .php .phtml

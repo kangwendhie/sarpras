@@ -1,0 +1,39 @@
+body { background: #e9edf1; font-size: 12px; color: #000; }
+.print-toolbar { position: sticky; top: 0; z-index: 10; padding: .6rem; text-align: center; background: #fff; border-bottom: 1px solid #d0d7de; }
+.paper { background: #fff; margin: 1rem auto; padding: 1.6cm 1.5cm; max-width: 21cm; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+body.landscape .paper { max-width: 29.7cm; }
+.kop { display: flex; align-items: center; gap: 1rem; border-bottom: 3px double #000; padding-bottom: .5rem; margin-bottom: 1rem; justify-content: center; text-align: center; }
+.kop-logo { width: 70px; height: 70px; object-fit: contain; }
+.kop-text { flex: 1; }
+.kop-nama { font-size: 18px; font-weight: 700; letter-spacing: .03em; }
+.judul-laporan { text-align: center; margin-bottom: 1rem; }
+.judul-laporan h1 { font-size: 15px; font-weight: 700; text-transform: uppercase; margin: 0; text-decoration: underline; }
+.judul-laporan div { font-size: 12px; }
+table.tbl { width: 100%; border-collapse: collapse; margin-bottom: .8rem; }
+table.tbl th, table.tbl td { border: 1px solid #000; padding: 3px 5px; vertical-align: top; }
+table.tbl th { background: #eef1f4; text-align: center; font-weight: 700; }
+table.tbl td.num, table.tbl th.num { text-align: right; white-space: nowrap; }
+table.tbl td.c { text-align: center; }
+table.tbl tfoot td { font-weight: 700; background: #f6f7f9; }
+table.info { margin-bottom: .8rem; }
+table.info td { padding: 1px 6px 1px 0; vertical-align: top; }
+h2.sub { font-size: 13px; font-weight: 700; margin: .8rem 0 .4rem; }
+.ttd { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; page-break-inside: avoid; }
+.ttd > div { flex: 1; min-width: 160px; text-align: center; }
+.ttd { align-items: flex-end; }
+.ttd .jab { min-height: 4.2em; display: flex; flex-direction: column; justify-content: flex-end; }
+.ttd .space { height: 60px; }
+.ttd-bawah { justify-content: center; margin-top: 1rem; }
+.ttd-bawah > div { flex: 0 1 260px; }
+.ttd .nama { font-weight: 700; text-decoration: underline; }
+.print-meta { margin-top: 1.5rem; font-size: 10px; color: #666; border-top: 1px dashed #aaa; padding-top: .3rem; }
+.badge-print { border: 1px solid #000; padding: 0 4px; border-radius: 3px; font-size: 11px; }
+@page { size: A4 portrait; margin: 1.2cm; }
+@media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .paper { margin: 0; padding: 0; box-shadow: none; max-width: none; }
+    tr { page-break-inside: avoid; }
+}
+body.landscape { page: lanskap; }
+@page lanskap { size: A4 landscape; margin: 1cm; }
