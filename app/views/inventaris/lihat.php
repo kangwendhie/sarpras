@@ -78,7 +78,18 @@
                     <li class="list-group-item d-flex justify-content-between px-0"><span><i class="bi bi-circle-fill text-warning"></i> Rusak ringan</span><strong><?= angka($row['jumlah_rusak_ringan']) ?></strong></li>
                     <li class="list-group-item d-flex justify-content-between px-0"><span><i class="bi bi-circle-fill text-danger"></i> Rusak berat</span><strong><?= angka($row['jumlah_rusak_berat']) ?></strong></li>
                 </ul>
+                <?php if ($kelola): ?>
+                    <button class="btn btn-outline-primary btn-sm mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#ubah-kondisi"
+                            aria-expanded="false" aria-controls="ubah-kondisi"><i class="bi bi-clipboard-check"></i> Ubah Kondisi</button>
+                    <div class="collapse" id="ubah-kondisi">
+                        <div class="border-top mt-3 pt-3"><?php $kembali = 'lihat'; require __DIR__ . '/_kondisi_form.php'; ?></div>
+                    </div>
+                <?php endif; ?>
             </div>
+        </div>
+        <div class="card mt-4">
+            <div class="card-header">Riwayat Kondisi</div>
+            <div class="card-body"><?php require __DIR__ . '/_riwayat_kondisi.php'; ?></div>
         </div>
     </div>
 </div>

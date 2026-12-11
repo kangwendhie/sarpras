@@ -185,3 +185,9 @@ a.stat-card:hover { box-shadow: 0 4px 14px rgba(16, 40, 60, .1); }
 .qr-box { width: 132px; height: 132px; flex-shrink: 0; border: 1px solid #e3e8ee; border-radius: .5rem; padding: 4px; background: #fff; }
 .qr-box svg { width: 100%; height: 100%; display: block; }
 .label-bar { position: sticky; bottom: 0; z-index: 5; }
+
+/* Halaman pindai QR & riwayat kondisi */
+.scan-page { max-width: 520px; }
+.riwayat-kondisi li { padding: .5rem 0; border-bottom: 1px solid #eef1f4; }
+.riwayat-kondisi li:first-child { padding-top: 0; }
+.riwayat-kondisi li:last-child { border-bottom: 0; padding-bottom: 0; }

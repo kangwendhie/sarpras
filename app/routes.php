@@ -14,7 +14,9 @@ return [
     'inventaris/lihat'   => ['InventarisController', 'lihat'],
     'inventaris/hapus'   => ['InventarisController', 'hapus'],
     'inventaris/label'   => ['InventarisController', 'label'],
+    'inventaris/kondisi' => ['InventarisController', 'kondisi'],
     'scan'               => ['InventarisController', 'scan', true],
+    'scan/masuk'         => ['InventarisController', 'scanMasuk', true],
 
     'master'       => ['MasterController', 'index'],
     'master/simpan' => ['MasterController', 'simpan'],

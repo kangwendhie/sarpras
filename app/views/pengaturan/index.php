@@ -73,15 +73,10 @@ $inv = static fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
                     Alamat yang disimpan di QR code label barang. Isi dengan alamat yang bisa dibuka dari HP di jaringan sekolah,
                     mis. <code>http://192.168.1.10/sarpras</code> atau domain sekolah. Kosongkan untuk memakai alamat saat ini
                     (<code><?= e(base_url()) ?></code>). Bila diubah, label yang sudah tercetak perlu dicetak ulang.
+                    Hasil pindai bisa dilihat siapa saja tanpa login (nama, kode, lokasi, tahun pengadaan);
+                    ubah kondisi barang dari HP hanya untuk Admin dan Wakasek Sarpras.
                 </div>
                 <?= $err('base_url') ?>
-            </div>
-            <div class="col-12">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" role="switch" id="qr_publik" name="qr_publik" value="1"<?= checked($data['qr_publik'] === '1') ?>>
-                    <label class="form-check-label" for="qr_publik">Hasil pindai QR dapat dilihat tanpa login</label>
-                </div>
-                <div class="form-text">Bila aktif, siapa pun yang memindai label melihat nama, kode, lokasi, dan kondisi barang (tanpa harga). Bila nonaktif, pemindai diminta masuk dulu.</div>
             </div>
             <div class="col-12">
                 <div class="form-check form-switch">

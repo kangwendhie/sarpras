@@ -106,7 +106,8 @@ final class InventarisController
             $asal = DB::one('SELECT p.id, p.nomor, p.judul FROM pengajuan_item it JOIN pengajuan p ON p.id = it.pengajuan_id WHERE it.id = ?',
                 [$row['pengajuan_item_id']]);
         }
-        view('inventaris/lihat', ['title' => 'Detail Inventaris', 'row' => $row, 'asal' => $asal, 'kelola' => self::bolehKelola(), 'qr' => true]);
+        view('inventaris/lihat', ['title' => 'Detail Inventaris', 'row' => $row, 'asal' => $asal, 'kelola' => self::bolehKelola(),
+            'riwayat' => self::riwayat($id), 'qr' => true]);
     }
 
     public static function form(): void
@@ -154,7 +155,12 @@ final class InventarisController
             if (!$errors) {
                 $data['updated_at'] = now();
                 if ($row) {
-                    DB::update('inventaris', $data, 'id = ?', [$id]);
+                    DB::tx(static function () use ($id, $row, $data) {
+                        DB::update('inventaris', $data, 'id = ?', [$id]);
+                        if (self::kondisiBerubah($row, $data)) {
+                            self::catatKondisi($id, $row, $data, 'form');
+                        }
+                    });
                     flash('success', 'Data inventaris berhasil diperbarui.');
                 } else {
                     $data['created_at'] = now();
@@ -176,7 +182,10 @@ final class InventarisController
         ]);
     }
 
-    /** Halaman tujuan saat QR code barang dipindai. */
+    /**
+     * Halaman tujuan saat QR code barang dipindai. Terbuka untuk umum (nama, kode, lokasi, tahun);
+     * Admin/Wakasek Sarpras yang sudah masuk juga mendapat formulir ubah kondisi.
+     */
     public static function scan(): void
     {
         $id = (int)query('id');
@@ -184,17 +193,97 @@ final class InventarisController
         if (!$row) {
             abort(404, 'Barang dengan QR code ini tidak ditemukan di data inventaris.');
         }
+        $kelola = self::bolehKelola();
+        view('inventaris/scan', [
+            'title'   => $row['nama'],
+            'row'     => $row,
+            'kelola'  => $kelola,
+            'riwayat' => $kelola ? self::riwayat($id, 5) : [],
+        ], 'blank');
+    }
+
+    /** Tombol "Masuk untuk ubah kondisi" di halaman pindai: masuk lalu kembali ke barang ini. */
+    public static function scanMasuk(): void
+    {
+        $id = (int)query('id');
         if (user()) {
-            redirect('inventaris/lihat', ['id' => $id]);
-        }
-        if (setting('qr_publik') === '1') {
-            $_SESSION['intended'] = 'r=scan&id=' . $id; // setelah masuk, kembali ke barang ini
-            view('inventaris/scan', ['title' => $row['nama'], 'row' => $row], 'blank');
-            return;
+            redirect('scan', ['id' => $id]);
         }
         $_SESSION['intended'] = 'r=scan&id=' . $id;
-        flash('info', 'Masuk untuk melihat data barang yang Anda pindai.');
+        flash('info', 'Masuk sebagai Admin atau Wakasek Sarpras untuk mengubah kondisi barang.');
         redirect('login');
+    }
+
+    /** Simpan perubahan jumlah per kondisi (dari halaman pindai QR atau halaman detail). */
+    public static function kondisi(): void
+    {
+        require_role('sarpras', 'admin');
+        $id = (int)input('id');
+        $kembali = input('kembali') === 'scan' ? 'scan' : 'inventaris/lihat';
+        if (!is_post()) {
+            redirect($kembali, ['id' => $id]);
+        }
+        $row = DB::one('SELECT * FROM inventaris WHERE id = ?', [$id]);
+        if (!$row) {
+            abort(404, 'Data inventaris tidak ditemukan.');
+        }
+        $baru = [
+            'jumlah_baik'         => (int)input('jumlah_baik', 0),
+            'jumlah_rusak_ringan' => (int)input('jumlah_rusak_ringan', 0),
+            'jumlah_rusak_berat'  => (int)input('jumlah_rusak_berat', 0),
+        ];
+        $catatan = trim((string)input('catatan'));
+        if (min($baru) < 0) {
+            flash('danger', 'Jumlah tidak boleh negatif.');
+        } elseif (array_sum($baru) < 1) {
+            flash('danger', 'Jumlah total minimal 1. Hapus data barang bila barang sudah tidak ada.');
+        } elseif (mb_strlen($catatan) > 500) {
+            flash('danger', 'Catatan maksimal 500 karakter.');
+        } elseif (!self::kondisiBerubah($row, $baru)) {
+            flash('info', 'Tidak ada perubahan kondisi.');
+        } else {
+            DB::tx(static function () use ($id, $row, $baru, $catatan, $kembali) {
+                DB::update('inventaris', $baru + ['updated_at' => now()], 'id = ?', [$id]);
+                self::catatKondisi($id, $row, $baru, $kembali === 'scan' ? 'scan' : 'detail', $catatan);
+            });
+            flash('success', 'Kondisi "' . $row['nama'] . '" diperbarui: baik ' . $baru['jumlah_baik'] . ', rusak ringan '
+                . $baru['jumlah_rusak_ringan'] . ', rusak berat ' . $baru['jumlah_rusak_berat'] . '.');
+        }
+        redirect($kembali, ['id' => $id]);
+    }
+
+    private static function kondisiBerubah(array $lama, array $baru): bool
+    {
+        foreach (['jumlah_baik', 'jumlah_rusak_ringan', 'jumlah_rusak_berat'] as $k) {
+            if ((int)$lama[$k] !== (int)$baru[$k]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Simpan riwayat perubahan kondisi. */
+    private static function catatKondisi(int $id, array $lama, array $baru, string $sumber, string $catatan = ''): void
+    {
+        DB::insert('inventaris_log', [
+            'inventaris_id'     => $id,
+            'user_id'           => user()['id'] ?? null,
+            'sumber'            => $sumber,
+            'baik_lama'         => (int)$lama['jumlah_baik'],
+            'rusak_ringan_lama' => (int)$lama['jumlah_rusak_ringan'],
+            'rusak_berat_lama'  => (int)$lama['jumlah_rusak_berat'],
+            'baik_baru'         => (int)$baru['jumlah_baik'],
+            'rusak_ringan_baru' => (int)$baru['jumlah_rusak_ringan'],
+            'rusak_berat_baru'  => (int)$baru['jumlah_rusak_berat'],
+            'catatan'           => $catatan !== '' ? $catatan : null,
+            'created_at'        => now(),
+        ]);
+    }
+
+    public static function riwayat(int $id, int $limit = 20): array
+    {
+        return DB::all('SELECT l.*, u.nama AS user_nama FROM inventaris_log l LEFT JOIN users u ON u.id = l.user_id
+                         WHERE l.inventaris_id = ? ORDER BY l.id DESC LIMIT ' . max(1, $limit), [$id]);
     }
 
     /** Cetak label QR code: barang terpilih (ids[]) atau seluruh hasil filter. */

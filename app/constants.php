@@ -70,3 +70,6 @@ const LOG_AKSI = [
 
 const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
     'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+/** Versi struktur database; dinaikkan bila ada tabel/kolom baru (lihat database/migrate.php). */
+const DB_VERSI = 2;

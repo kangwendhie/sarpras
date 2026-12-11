@@ -8,6 +8,17 @@ if (!is_installed()) {
     exit;
 }
 
+if ((int)setting('db_versi', '1') < DB_VERSI) {
+    // Pembaruan aplikasi yang menambah tabel: perbarui database otomatis (data lama tetap).
+    require BASE_PATH . '/database/migrate.php';
+    try {
+        migrate_db();
+    } catch (Throwable $e) {
+        error_log('Migrasi database gagal: ' . $e);
+        abort(500, 'Pembaruan database gagal. Periksa log server atau hubungi administrator.');
+    }
+}
+
 $routes = require BASE_PATH . '/app/routes.php';
 $route = is_string($_GET['r'] ?? null) ? $_GET['r'] : '';
 if ($route === '') {

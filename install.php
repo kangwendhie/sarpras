@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 require __DIR__ . '/app/bootstrap.php';
 require BASE_PATH . '/database/seed.php';
+require BASE_PATH . '/database/migrate.php';
 
 function run_install(string $adminPassword, bool $demo): void
 {
@@ -23,6 +24,7 @@ function run_install(string $adminPassword, bool $demo): void
             seed_demo();
         }
     });
+    migrate_db();
     if (!is_dir(BASE_PATH . '/storage')) {
         mkdir(BASE_PATH . '/storage', 0775, true);
     }

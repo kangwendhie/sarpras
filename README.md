@@ -22,10 +22,12 @@ atau **MySQL/MariaDB**, dan Bootstrap 5 (sudah disertakan, bisa dipakai tanpa in
   - Tiga ukuran label: kecil (±27 mm), sedang (±36 mm), besar (±62 mm).
   - Mode "satu label per unit" mencetak label sebanyak jumlah barang, bernomor `#1/36`, `#2/36`, dst. (maks. 1.000 label sekali cetak).
 - QR berisi alamat `index.php?r=scan&id=…`. Bila dipindai:
-  - pengguna yang sudah masuk langsung dibawa ke detail barang;
-  - yang belum masuk diarahkan ke halaman login, lalu kembali ke barang tersebut setelah login;
-  - bila **Halaman scan publik** diaktifkan di Pengaturan Sekolah, siapa pun dapat melihat ringkasan barang
-    (nama, kode, lokasi, kondisi — **tanpa harga**). Opsi ini mati secara bawaan.
+  - **siapa pun, tanpa login**, melihat nama barang, kode, lokasi, dan tahun pengadaan (tanpa harga);
+  - **Admin / Wakasek Sarpras** menekan *Masuk untuk ubah kondisi*, login, lalu kembali ke barang tersebut dan langsung
+    dapat **mengubah jumlah per kondisi** (baik / rusak ringan / rusak berat) dari HP, dengan catatan opsional;
+  - pengguna lain yang sudah login hanya melihat data dan tautan ke detail lengkap (tidak bisa mengubah kondisi).
+- Setiap perubahan kondisi — dari pindai QR, tombol *Ubah Kondisi* di halaman detail, atau formulir ubah data —
+  tercatat di **Riwayat Kondisi** (kapan, oleh siapa, angka sebelum → sesudah, catatan).
 - **Penting:** agar QR bisa dibuka dari HP, isi **URL aplikasi** di *Pengaturan Sekolah* dengan alamat yang bisa
   diakses HP, mis. `http://192.168.1.10/sarpras` (IP server di jaringan sekolah) atau nama domain.
   Bila dibiarkan kosong, alamat dideteksi otomatis dari browser yang dipakai — `localhost` tidak bisa dibuka dari HP,
@@ -159,6 +161,11 @@ assets/                CSS, JS (qr.js: pembuat QR & PNG), Bootstrap, pustaka QR,
 - `.htaccess` menolak akses langsung ke `app/`, `database/`, `storage/`, dan `config.php` (Apache).
   Pada Nginx, tolak lokasi tersebut di konfigurasi server.
 - Hapus/ganti nama `install.php` setelah instalasi bila diinginkan (instalasi ulang sudah dikunci oleh `storage/installed.lock`).
+
+## Pembaruan aplikasi
+Ganti file aplikasi dengan versi baru (tanpa menimpa `config.php`, `storage/`, dan `assets/uploads/`), lalu buka aplikasi.
+Bila versi baru menambah tabel, database diperbarui otomatis saat aplikasi pertama kali dibuka; data lama tetap utuh.
+Jangan menjalankan `install.php` lagi.
 
 ## Instal ulang
 Hapus `storage/installed.lock` dan database (`storage/sarpras.sqlite`, atau kosongkan database MySQL), lalu jalankan instalasi lagi.

@@ -117,4 +117,25 @@
         ctl.addEventListener('change', apply);
         apply();
     });
+    // Ubah kondisi barang: tampilkan jumlah total & selisihnya secara langsung.
+    document.querySelectorAll('[data-kondisi-form]').forEach((form) => {
+        const lama = parseInt(form.dataset.totalLama, 10) || 0;
+        const out = form.querySelector('[data-kondisi-total]');
+        const sync = () => {
+            let total = 0;
+            form.querySelectorAll('[data-kondisi-input]').forEach((inp) => { total += Math.max(0, parseInt(inp.value, 10) || 0); });
+            const fmt = (n) => n.toLocaleString('id-ID');
+            let html = 'Jumlah total: <strong>' + fmt(total) + '</strong>';
+            out.classList.remove('text-warning-emphasis', 'text-danger');
+            if (total < 1) {
+                html += ' — minimal 1';
+                out.classList.add('text-danger');
+            } else if (total !== lama) {
+                html += ' (sebelumnya ' + fmt(lama) + ', ' + (total > lama ? '+' : '') + fmt(total - lama) + ')';
+                out.classList.add('text-warning-emphasis');
+            }
+            out.innerHTML = html;
+        };
+        form.addEventListener('input', sync);
+    });
 })();
