@@ -1,8 +1,8 @@
 <?php
 /**
- * Halaman hasil pindai QR. Terbuka tanpa login: nama, kode, lokasi, tahun perolehan.
+ * Halaman hasil pindai QR. Terbuka tanpa login: nama, kode, lokasi, tahun perolehan, jumlah & kondisi.
  * Admin/Wakasek Sarpras yang sudah masuk: formulir ubah kondisi + riwayat singkat.
- * @var array $row @var bool $kelola @var array $riwayat
+ * @var array $row @var bool $kelola @var array $riwayat @var ?string $cekTerakhir
  */
 $u = user();
 ?>
@@ -23,7 +23,18 @@ $u = user();
             <dl class="dl-grid mb-0">
                 <dt>Lokasi</dt><dd><?= e($row['lokasi_nama'] ?? '-') ?></dd>
                 <dt>Tahun pengadaan</dt><dd><?= e($row['tahun_perolehan'] ?: '-') ?></dd>
+                <dt>Jumlah</dt><dd><?= angka($row['jumlah_total']) ?> <?= e($row['satuan']) ?></dd>
             </dl>
+
+            <h2 class="h6 mt-4 mb-2">Kondisi Barang</h2>
+            <div class="row g-2 text-center" data-kondisi-ringkas>
+                <div class="col-4"><div class="p-2 rounded bg-soft-success"><div class="fw-bold fs-5"><?= angka($row['jumlah_baik']) ?></div><div class="small">Baik</div></div></div>
+                <div class="col-4"><div class="p-2 rounded bg-soft-warning"><div class="fw-bold fs-5"><?= angka($row['jumlah_rusak_ringan']) ?></div><div class="small">Rusak ringan</div></div></div>
+                <div class="col-4"><div class="p-2 rounded bg-soft-danger"><div class="fw-bold fs-5"><?= angka($row['jumlah_rusak_berat']) ?></div><div class="small">Rusak berat</div></div></div>
+            </div>
+            <?php if ($cekTerakhir): ?>
+                <div class="small text-muted mt-2">Kondisi terakhir diperbarui <?= e(tgl((string)$cekTerakhir, true)) ?></div>
+            <?php endif; ?>
 
             <hr class="my-4">
 

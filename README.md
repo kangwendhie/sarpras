@@ -22,7 +22,8 @@ atau **MySQL/MariaDB**, dan Bootstrap 5 (sudah disertakan, bisa dipakai tanpa in
   - Tiga ukuran label: kecil (±27 mm), sedang (±36 mm), besar (±62 mm).
   - Mode "satu label per unit" mencetak label sebanyak jumlah barang, bernomor `#1/36`, `#2/36`, dst. (maks. 1.000 label sekali cetak).
 - QR berisi alamat `index.php?r=scan&id=…`. Bila dipindai:
-  - **siapa pun, tanpa login**, melihat nama barang, kode, lokasi, dan tahun pengadaan (tanpa harga);
+  - **siapa pun, tanpa login**, melihat nama barang, kode, lokasi, tahun pengadaan, jumlah, dan **kondisi barang**
+    (baik / rusak ringan / rusak berat, beserta waktu terakhir diperbarui) — tanpa harga;
   - **Admin / Wakasek Sarpras** menekan *Masuk untuk ubah kondisi*, login, lalu kembali ke barang tersebut dan langsung
     dapat **mengubah jumlah per kondisi** (baik / rusak ringan / rusak berat) dari HP, dengan catatan opsional;
   - pengguna lain yang sudah login hanya melihat data dan tautan ke detail lengkap (tidak bisa mengubah kondisi).

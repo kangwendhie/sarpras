@@ -199,6 +199,7 @@ final class InventarisController
             'row'     => $row,
             'kelola'  => $kelola,
             'riwayat' => $kelola ? self::riwayat($id, 5) : [],
+            'cekTerakhir' => DB::val('SELECT MAX(created_at) FROM inventaris_log WHERE inventaris_id = ?', [$id]),
         ], 'blank');
     }
 

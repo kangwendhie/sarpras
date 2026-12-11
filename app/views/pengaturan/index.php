@@ -73,7 +73,7 @@ $inv = static fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
                     Alamat yang disimpan di QR code label barang. Isi dengan alamat yang bisa dibuka dari HP di jaringan sekolah,
                     mis. <code>http://192.168.1.10/sarpras</code> atau domain sekolah. Kosongkan untuk memakai alamat saat ini
                     (<code><?= e(base_url()) ?></code>). Bila diubah, label yang sudah tercetak perlu dicetak ulang.
-                    Hasil pindai bisa dilihat siapa saja tanpa login (nama, kode, lokasi, tahun pengadaan);
+                    Hasil pindai bisa dilihat siapa saja tanpa login (nama, kode, lokasi, tahun pengadaan, kondisi);
                     ubah kondisi barang dari HP hanya untuk Admin dan Wakasek Sarpras.
                 </div>
                 <?= $err('base_url') ?>
