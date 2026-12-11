@@ -14,7 +14,6 @@ final class PengaturanController
             foreach (self::KEYS as $k) {
                 $vals[$k] = (string)input($k);
             }
-            $vals['demo'] = input('demo') ? '1' : '0';
             $vals['base_url'] = rtrim((string)input('base_url'), '/');
             if ($vals['base_url'] !== '' && (!preg_match('~^https?://~i', $vals['base_url']) || !filter_var($vals['base_url'], FILTER_VALIDATE_URL))) {
                 $errors['base_url'] = 'URL harus diawali http:// atau https://, mis. http://192.168.1.10/sarpras';
@@ -67,7 +66,7 @@ final class PengaturanController
             }
         }
         $data = [];
-        foreach ([...self::KEYS, 'logo', 'demo', 'base_url'] as $k) {
+        foreach ([...self::KEYS, 'logo', 'base_url'] as $k) {
             $data[$k] = is_post() && $k !== 'logo' ? (string)input($k) : setting($k);
         }
         view('pengaturan/index', ['title' => 'Pengaturan Sekolah', 'data' => $data, 'errors' => $errors]);

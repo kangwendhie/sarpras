@@ -94,12 +94,12 @@ Ketua Jurusan hanya melihat laporan jurusannya.
 ### A. XAMPP / Laragon (Windows)
 1. Salin folder aplikasi ke `htdocs` (XAMPP) atau `www` (Laragon), mis. `C:\xampp\htdocs\sarpras`.
 2. Buka `http://localhost/sarpras/` — Anda akan diarahkan ke halaman instalasi.
-3. Buat kata sandi administrator, centang **Isi dengan data contoh** bila ingin mencoba, lalu klik **Instal Sekarang**.
+3. Buat kata sandi administrator, lalu klik **Instal Sekarang**. Aplikasi dimulai dalam keadaan kosong (tanpa data contoh).
 4. Masuk dengan nama pengguna `admin`.
 
 ### B. Baris perintah
 ```bash
-php install.php --demo --admin-password=RahasiaAnda
+php install.php --admin-password=RahasiaAnda
 ```
 ```bash
 php -S localhost:8000
@@ -110,22 +110,6 @@ Lalu buka http://localhost:8000.
 1. Buat database kosong, mis. `sarpras` (utf8mb4).
 2. Salin `config.sample.php` menjadi `config.php`, ubah `'driver' => 'mysql'` dan isi host, nama database, user, password.
 3. Jalankan instalasi seperti di atas.
-
-### Akun contoh (bila memilih data contoh)
-Kata sandi semua akun contoh: `password`
-
-| Nama pengguna | Peran |
-|---|---|
-| `sarpras` | Wakasek Bidang Sarpras |
-| `kepsek` | Kepala Sekolah |
-| `wakakur` | Wakasek Kurikulum |
-| `ktu` | Kepala Tata Usaha |
-| `kajur_tkj`, `kajur_tkr`, `kajur_akl` | Ketua Jurusan |
-| `guru_tkj`, `guru_tkr` | Guru jurusan |
-| `guru_mtk`, `guru_or` | Guru mata pelajaran umum |
-
-> Untuk pemakaian sungguhan: ganti kata sandi atau nonaktifkan akun contoh, dan matikan pilihan
-> "Tampilkan daftar akun contoh" di **Pengaturan Sekolah**.
 
 ### Langkah awal setelah instalasi
 1. **Pengaturan Sekolah** (admin): nama sekolah, alamat, kota, kepala sekolah, logo — tampil di kop & tanda tangan laporan.
@@ -168,5 +152,10 @@ Ganti file aplikasi dengan versi baru (tanpa menimpa `config.php`, `storage/`, d
 Bila versi baru menambah tabel, database diperbarui otomatis saat aplikasi pertama kali dibuka; data lama tetap utuh.
 Jangan menjalankan `install.php` lagi.
 
-## Instal ulang
-Hapus `storage/installed.lock` dan database (`storage/sarpras.sqlite`, atau kosongkan database MySQL), lalu jalankan instalasi lagi.
+## Instal ulang (mengosongkan semua data)
+Aplikasi tidak lagi menyediakan data contoh; instalasi baru selalu kosong. Untuk membersihkan instalasi lama yang
+masih berisi data contoh (atau mengulang dari awal), **semua data akan terhapus**:
+1. Hapus `storage/installed.lock`.
+2. Hapus database: file `storage/sarpras.sqlite` (beserta `sarpras.sqlite-wal` / `-shm` bila ada), atau untuk MySQL
+   hapus semua tabel di database aplikasi (aaPanel: *Databases → phpMyAdmin*), atau hapus lalu buat ulang databasenya.
+3. Buka `install.php` di browser, buat kata sandi admin, lalu isi Pengaturan Sekolah.

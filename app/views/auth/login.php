@@ -37,22 +37,6 @@
                     </div>
                     <button class="btn btn-primary w-100 py-2"><i class="bi bi-box-arrow-in-right"></i> Masuk</button>
                 </form>
-
-                <?php if (setting('demo') === '1'): ?>
-                    <details class="mt-4 small">
-                        <summary class="text-muted">Akun contoh (mode demo)</summary>
-                        <table class="table table-sm mt-2 mb-0">
-                            <thead><tr><th>Pengguna</th><th>Peran</th></tr></thead>
-                            <tbody>
-                            <?php foreach ([['sarpras', 'Wakasek Sarpras'], ['kajur_tkj', 'Kajur TKJ'], ['guru_tkj', 'Guru TKJ'], ['guru_mtk', 'Guru Mapel'],
-                                           ['ktu', 'Kepala TU'], ['wakakur', 'Wakasek Kurikulum'], ['kepsek', 'Kepala Sekolah']] as [$un, $rl]): ?>
-                                <tr><td><code><?= e($un) ?></code></td><td><?= e($rl) ?></td></tr>
-                            <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                        <div class="text-muted mt-1">Kata sandi semua akun contoh: <code>password</code></div>
-                    </details>
-                <?php endif; ?>
             </div>
         </div>
     </div>

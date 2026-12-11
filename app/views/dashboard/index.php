@@ -14,6 +14,13 @@ $stat = static function (string $label, string $value, string $icon, string $ton
         <p class="subtitle"><?= e(role_label($u['role'])) ?><?= $u['jurusan_nama'] ? ' · ' . e($u['jurusan_nama']) : '' ?> · <?= e(tgl(date('Y-m-d'))) ?></p>
     </div>
 </div>
+<?php if (has_role('admin') && setting('nama_sekolah') === ''): ?>
+    <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status">
+        <i class="bi bi-info-circle"></i>
+        <span class="me-auto">Aplikasi masih kosong. Mulai dengan mengisi identitas sekolah, lalu data master, pengguna, dan inventaris.</span>
+        <a class="btn btn-sm btn-primary" href="<?= e(url('pengaturan')) ?>">Isi Pengaturan Sekolah</a>
+    </div>
+<?php endif; ?>
 
 <?php require BASE_PATH . '/app/views/partials/cutoff.php'; ?>
 

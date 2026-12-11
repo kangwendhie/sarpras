@@ -5,24 +5,21 @@ declare(strict_types=1);
  * Instalasi database SIM Sarpras.
  *
  * Web : buka http://localhost/sarpras/install.php
- * CLI : php install.php [--demo] [--admin-password=RAHASIA]
+ * CLI : php install.php [--admin-password=RAHASIA]
  */
 require __DIR__ . '/app/bootstrap.php';
 require BASE_PATH . '/database/seed.php';
 require BASE_PATH . '/database/migrate.php';
 
-function run_install(string $adminPassword, bool $demo): void
+function run_install(string $adminPassword): void
 {
     $schema = require BASE_PATH . '/database/schema.php';
     $pdo = DB::pdo();
     foreach ($schema(DB::driver()) as $sql) {
         $pdo->exec($sql);
     }
-    DB::tx(static function () use ($adminPassword, $demo) {
+    DB::tx(static function () use ($adminPassword) {
         seed_default($adminPassword);
-        if ($demo) {
-            seed_demo();
-        }
     });
     migrate_db();
     if (!is_dir(BASE_PATH . '/storage')) {
@@ -36,15 +33,14 @@ if (PHP_SAPI === 'cli') {
         fwrite(STDERR, "Aplikasi sudah terinstal. Hapus storage/installed.lock (dan database) untuk instal ulang.\n");
         exit(1);
     }
-    $demo = in_array('--demo', $argv, true);
     $pass = 'admin123';
     foreach ($argv as $a) {
         if (str_starts_with($a, '--admin-password=')) {
             $pass = substr($a, 17);
         }
     }
-    run_install($pass, $demo);
-    echo "Instalasi selesai. Login: admin / $pass" . ($demo ? " (akun contoh berkata sandi: password)" : '') . "\n";
+    run_install($pass);
+    echo "Instalasi selesai. Login: admin / $pass\n";
     exit(0);
 }
 
@@ -59,7 +55,7 @@ if (!is_installed() && is_post()) {
         $error = 'Konfirmasi kata sandi tidak sama.';
     } else {
         try {
-            run_install($pass, !empty($_POST['demo']));
+            run_install($pass);
             $done = true;
         } catch (Throwable $e) {
             $error = 'Instalasi gagal: ' . $e->getMessage();
@@ -92,7 +88,6 @@ $driver = DB::driver();
             <?php elseif ($done): ?>
                 <div class="alert alert-success">
                     <strong>Instalasi berhasil.</strong> Masuk dengan nama pengguna <code>admin</code> dan kata sandi yang Anda buat.
-                    <?php if (!empty($_POST['demo'])): ?><br>Semua akun contoh memakai kata sandi <code>password</code>.<?php endif; ?>
                 </div>
                 <a href="index.php?r=login" class="btn btn-primary">Masuk ke Aplikasi</a>
             <?php else: ?>
@@ -104,13 +99,9 @@ $driver = DB::driver();
                         <input type="password" class="form-control" id="password" name="password" minlength="6" required autocomplete="new-password">
                         <div class="form-text">Nama pengguna administrator: <code>admin</code>. Minimal 6 karakter.</div>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <label class="form-label" for="password2">Ulangi kata sandi <span class="text-danger">*</span></label>
                         <input type="password" class="form-control" id="password2" name="password2" required autocomplete="new-password">
-                    </div>
-                    <div class="form-check mb-4">
-                        <input class="form-check-input" type="checkbox" name="demo" value="1" id="demo">
-                        <label class="form-check-label" for="demo">Isi dengan data contoh (jurusan, pengguna, inventaris, pengajuan)</label>
                     </div>
                     <button class="btn btn-primary w-100"><i class="bi bi-database-check"></i> Instal Sekarang</button>
                 </form>

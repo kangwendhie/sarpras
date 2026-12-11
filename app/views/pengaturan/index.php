@@ -78,12 +78,6 @@ $inv = static fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
                 </div>
                 <?= $err('base_url') ?>
             </div>
-            <div class="col-12">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" role="switch" id="demo" name="demo" value="1"<?= checked($data['demo'] === '1') ?>>
-                    <label class="form-check-label" for="demo">Tampilkan daftar akun contoh di halaman masuk (matikan saat dipakai sungguhan)</label>
-                </div>
-            </div>
         </div>
     </div>
     <div class="card-footer bg-white">
