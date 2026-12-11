@@ -15,6 +15,11 @@ final class PengaturanController
                 $vals[$k] = (string)input($k);
             }
             $vals['demo'] = input('demo') ? '1' : '0';
+            $vals['qr_publik'] = input('qr_publik') ? '1' : '0';
+            $vals['base_url'] = rtrim((string)input('base_url'), '/');
+            if ($vals['base_url'] !== '' && (!preg_match('~^https?://~i', $vals['base_url']) || !filter_var($vals['base_url'], FILTER_VALIDATE_URL))) {
+                $errors['base_url'] = 'URL harus diawali http:// atau https://, mis. http://192.168.1.10/sarpras';
+            }
             if ($vals['nama_sekolah'] === '') {
                 $errors['nama_sekolah'] = 'Nama sekolah wajib diisi.';
             }
@@ -63,7 +68,7 @@ final class PengaturanController
             }
         }
         $data = [];
-        foreach ([...self::KEYS, 'logo', 'demo'] as $k) {
+        foreach ([...self::KEYS, 'logo', 'demo', 'qr_publik', 'base_url'] as $k) {
             $data[$k] = is_post() && $k !== 'logo' ? (string)input($k) : setting($k);
         }
         view('pengaturan/index', ['title' => 'Pengaturan Sekolah', 'data' => $data, 'errors' => $errors]);

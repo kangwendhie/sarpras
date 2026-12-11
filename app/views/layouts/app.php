@@ -124,5 +124,9 @@ $logo = setting('logo');
 </div>
 <script src="<?= asset('vendor/bootstrap/bootstrap.bundle.min.js') ?>"></script>
 <script src="<?= asset('js/app.js') ?>"></script>
+<?php if (!empty($qr)): ?>
+<script src="<?= asset('vendor/qrcode/qrcode.js') ?>"></script>
+<script src="<?= asset('js/qr.js') ?>"></script>
+<?php endif; ?>
 </body>
 </html>

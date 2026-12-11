@@ -45,7 +45,31 @@
         </div>
     </div>
     <div class="col-lg-5">
-        <div class="card h-100">
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center"><i class="bi bi-qr-code me-2"></i>QR Code Barang</div>
+            <div class="card-body">
+                <div class="d-flex gap-3 align-items-center">
+                    <div class="qr-box" data-qr="<?= e(qr_url((int)$row['id'])) ?>" data-qr-label="QR code <?= e($row['kode']) ?>"></div>
+                    <div class="min-w-0">
+                        <div class="fw-semibold"><?= e($row['kode']) ?></div>
+                        <div class="small text-muted mb-2">Pindai dengan kamera HP untuk membuka data barang ini.</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-primary" target="_blank" href="<?= e(url('inventaris/label', ['ids' => [$row['id']]])) ?>"><i class="bi bi-printer"></i> Cetak Label</a>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-qr-download="<?= e(qr_url((int)$row['id'])) ?>"
+                                    data-caption="<?= e($row['kode'] . "\n" . $row['nama']) ?>"
+                                    data-filename="QR-<?= e(preg_replace('/[^A-Za-z0-9_-]+/', '-', $row['kode'])) ?>.png"><i class="bi bi-download"></i> Unduh PNG</button>
+                        </div>
+                    </div>
+                </div>
+                <?php if (qr_url_lokal() && has_role('admin', 'sarpras')): ?>
+                    <div class="alert alert-warning small mt-3 mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> QR berisi alamat <code><?= e(base_url()) ?></code> yang hanya bisa dibuka dari komputer ini.
+                        <?= has_role('admin') ? 'Atur <a href="' . e(url('pengaturan')) . '">URL aplikasi</a> (mis. alamat IP server di jaringan sekolah) sebelum mencetak label.' : 'Minta admin mengatur URL aplikasi di Pengaturan Sekolah sebelum mencetak label.' ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="card">
             <div class="card-header">Jumlah &amp; Kondisi</div>
             <div class="card-body">
                 <div class="display-6 fw-bold"><?= angka($row['jumlah_total']) ?> <span class="fs-5 text-muted"><?= e($row['satuan']) ?></span></div>

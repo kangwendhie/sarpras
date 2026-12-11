@@ -18,6 +18,12 @@ final class AuthController
             } elseif (Auth::attempt($username, (string)($_POST['password'] ?? ''))) {
                 unset($_SESSION['login_fail'], $_SESSION['login_lock']);
                 flash('success', 'Selamat datang, ' . rtrim(user()['nama'], '.') . '.');
+                $intended = (string)($_SESSION['intended'] ?? '');
+                unset($_SESSION['intended']);
+                if (preg_match('/^r=[a-z\/]+(&[A-Za-z0-9_\[\]%=&.+-]*)?$/', $intended) && !str_starts_with($intended, 'r=login')) {
+                    header('Location: index.php?' . $intended);
+                    exit;
+                }
                 redirect('dashboard');
             } else {
                 $_SESSION['login_fail'] = (int)($_SESSION['login_fail'] ?? 0) + 1;

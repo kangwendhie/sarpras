@@ -13,6 +13,8 @@ return [
     'inventaris/form'    => ['InventarisController', 'form'],
     'inventaris/lihat'   => ['InventarisController', 'lihat'],
     'inventaris/hapus'   => ['InventarisController', 'hapus'],
+    'inventaris/label'   => ['InventarisController', 'label'],
+    'scan'               => ['InventarisController', 'scan', true],
 
     'master'       => ['MasterController', 'index'],
     'master/simpan' => ['MasterController', 'simpan'],

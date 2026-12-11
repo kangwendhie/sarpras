@@ -24,6 +24,10 @@ if (is_post()) {
     csrf_verify();
 }
 if (!$public && !user()) {
+    if (!is_post()) {
+        // Kembali ke halaman ini setelah masuk (mis. dari pindaian QR).
+        $_SESSION['intended'] = (string)($_SERVER['QUERY_STRING'] ?? '');
+    }
     flash('warning', 'Silakan masuk terlebih dahulu.');
     redirect('login');
 }

@@ -37,3 +37,39 @@ h2.sub { font-size: 13px; font-weight: 700; margin: .8rem 0 .4rem; }
 }
 body.landscape { page: lanskap; }
 @page lanskap { size: A4 landscape; margin: 1cm; }
+
+/* ---------- Label QR inventaris ---------- */
+body.label-page .paper { padding: 1cm; }
+.label-grid { display: grid; gap: 0; }
+.label-grid.label-kecil, .label-grid.label-besar { grid-template-columns: repeat(3, 1fr); }
+.label-grid.label-sedang { grid-template-columns: repeat(2, 1fr); }
+.label-item {
+    display: flex; align-items: center; gap: 2.5mm; padding: 2.5mm;
+    border: 1px dashed #9aa5b1; margin: -0.5px 0 0 -0.5px;
+    page-break-inside: avoid; break-inside: avoid; overflow: hidden;
+}
+.label-qr { flex-shrink: 0; }
+.label-qr svg { width: 100%; height: 100%; display: block; }
+.label-text { min-width: 0; line-height: 1.25; }
+.label-sekolah { display: flex; align-items: center; gap: 1.5mm; font-size: 7.5px; text-transform: uppercase; letter-spacing: .02em; color: #333; }
+.label-sekolah img { width: 4mm; height: 4mm; object-fit: contain; }
+.label-nama { font-weight: 700; font-size: 10.5px; margin: .6mm 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.label-kode { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 9.5px; font-weight: 700; }
+.label-urut { font-weight: 400; }
+.label-info { font-size: 8px; color: #333; margin-top: .5mm; }
+
+.label-kecil .label-item { height: 27mm; }
+.label-kecil .label-qr { width: 21mm; height: 21mm; }
+.label-kecil .label-nama { font-size: 9px; }
+.label-sedang .label-item { height: 36mm; }
+.label-sedang .label-qr { width: 30mm; height: 30mm; }
+.label-sedang .label-nama { font-size: 12px; }
+.label-sedang .label-kode { font-size: 11px; }
+.label-sedang .label-info, .label-sedang .label-sekolah { font-size: 9px; }
+.label-besar .label-item { flex-direction: column; text-align: center; height: 62mm; justify-content: center; }
+.label-besar .label-qr { width: 38mm; height: 38mm; }
+.label-besar .label-sekolah { justify-content: center; }
+@media print {
+    body.label-page .paper { padding: 0; }
+    .label-item { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

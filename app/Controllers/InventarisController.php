@@ -106,7 +106,7 @@ final class InventarisController
             $asal = DB::one('SELECT p.id, p.nomor, p.judul FROM pengajuan_item it JOIN pengajuan p ON p.id = it.pengajuan_id WHERE it.id = ?',
                 [$row['pengajuan_item_id']]);
         }
-        view('inventaris/lihat', ['title' => 'Detail Inventaris', 'row' => $row, 'asal' => $asal, 'kelola' => self::bolehKelola()]);
+        view('inventaris/lihat', ['title' => 'Detail Inventaris', 'row' => $row, 'asal' => $asal, 'kelola' => self::bolehKelola(), 'qr' => true]);
     }
 
     public static function form(): void
@@ -174,6 +174,60 @@ final class InventarisController
             'lokasi'   => DB::all('SELECT id, nama FROM lokasi ORDER BY nama'),
             'jurusan'  => DB::all('SELECT id, kode, nama FROM jurusan ORDER BY kode'),
         ]);
+    }
+
+    /** Halaman tujuan saat QR code barang dipindai. */
+    public static function scan(): void
+    {
+        $id = (int)query('id');
+        $row = DB::one(self::baseSql('i.id = ?'), [$id]);
+        if (!$row) {
+            abort(404, 'Barang dengan QR code ini tidak ditemukan di data inventaris.');
+        }
+        if (user()) {
+            redirect('inventaris/lihat', ['id' => $id]);
+        }
+        if (setting('qr_publik') === '1') {
+            $_SESSION['intended'] = 'r=scan&id=' . $id; // setelah masuk, kembali ke barang ini
+            view('inventaris/scan', ['title' => $row['nama'], 'row' => $row], 'blank');
+            return;
+        }
+        $_SESSION['intended'] = 'r=scan&id=' . $id;
+        flash('info', 'Masuk untuk melihat data barang yang Anda pindai.');
+        redirect('login');
+    }
+
+    /** Cetak label QR code: barang terpilih (ids[]) atau seluruh hasil filter. */
+    public static function label(): void
+    {
+        $ids = query('semua') === '1' ? []
+            : array_values(array_unique(array_filter(array_map('intval', (array)($_GET['ids'] ?? [])))));
+        if ($ids) {
+            $rows = DB::all(self::baseSql('i.id IN (' . DB::in($ids) . ')'), $ids);
+        } else {
+            [$where, $params] = self::filter();
+            $rows = DB::all(self::baseSql($where), $params);
+        }
+        $ukuran = in_array(query('ukuran'), ['kecil', 'sedang', 'besar'], true) ? query('ukuran') : 'sedang';
+        $perUnit = query('salinan') === 'unit';
+        $batas = 1000;
+        $label = [];
+        foreach ($rows as $r) {
+            $n = $perUnit ? max(1, (int)$r['jumlah_total']) : 1;
+            for ($k = 1; $k <= $n && count($label) < $batas; $k++) {
+                $label[] = $r + ['urut' => $perUnit && $n > 1 ? "$k/$n" : ''];
+            }
+        }
+        view('inventaris/label', [
+            'title'     => 'Label QR Code Inventaris',
+            'label'     => $label,
+            'jumlahBrg' => count($rows),
+            'terpotong' => $perUnit && count($label) >= $batas,
+            'ukuran'    => $ukuran,
+            'perUnit'   => $perUnit,
+            'tanpaKop'  => true,
+            'qr'        => true,
+        ], 'print');
     }
 
     public static function hapus(): void

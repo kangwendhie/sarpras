@@ -363,6 +363,32 @@ function csv_download(string $filename, array $header, array $rows): never
     exit;
 }
 
+/** URL dasar aplikasi (untuk isi QR code). Bisa diatur di Pengaturan Sekolah. */
+function base_url(): string
+{
+    $set = rtrim(setting('base_url'), '/');
+    if ($set !== '') {
+        return $set;
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    $host = preg_replace('/[^A-Za-z0-9.:\[\]-]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    $dir = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
+    return ($https ? 'https' : 'http') . '://' . $host . $dir;
+}
+
+/** Alamat yang disimpan dalam QR code barang inventaris. */
+function qr_url(int $inventarisId): string
+{
+    return base_url() . '/index.php?r=scan&id=' . $inventarisId;
+}
+
+/** QR berisi alamat localhost tidak bisa dibuka dari HP lain. */
+function qr_url_lokal(): bool
+{
+    $host = (string)parse_url(base_url(), PHP_URL_HOST);
+    return in_array(strtolower($host), ['localhost', '127.0.0.1', '::1', '[::1]'], true);
+}
+
 function is_installed(): bool
 {
     return is_file(BASE_PATH . '/storage/installed.lock');

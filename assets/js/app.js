@@ -79,6 +79,32 @@
         recalc();
     }
 
+    // Pilihan barang untuk cetak label QR.
+    const labelForm = document.querySelector('[data-label-form]');
+    if (labelForm) {
+        const items = () => labelForm.querySelectorAll('[data-label-item]');
+        const all = labelForm.querySelector('[data-label-all]');
+        const btn = labelForm.querySelector('[data-label-selected]');
+        const count = labelForm.querySelector('[data-label-count]');
+        const sync = () => {
+            const n = [...items()].filter((c) => c.checked).length;
+            if (count) count.textContent = n;
+            if (btn) btn.disabled = n === 0;
+            if (all) {
+                all.checked = n > 0 && n === items().length;
+                all.indeterminate = n > 0 && n < items().length;
+            }
+        };
+        all?.addEventListener('change', () => { items().forEach((c) => { c.checked = all.checked; }); sync(); });
+        labelForm.addEventListener('change', (ev) => { if (ev.target.matches('[data-label-item]')) sync(); });
+        // Tombol tetap aktif setelah form dikirim ke tab baru.
+        labelForm.addEventListener('submit', () => setTimeout(() => {
+            labelForm.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+            sync();
+        }, 300));
+        sync();
+    }
+
     // Tampilkan/sembunyikan pilihan berdasarkan nilai select/checkbox: data-toggle-target="#id" data-toggle-value="x"
     document.querySelectorAll('[data-toggle-target]').forEach((ctl) => {
         const target = document.querySelector(ctl.dataset.toggleTarget);

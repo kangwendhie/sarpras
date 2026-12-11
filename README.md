@@ -16,6 +16,23 @@ atau **MySQL/MariaDB**, dan Bootstrap 5 (sudah disertakan, bisa dipakai tanpa in
 - Pencarian & filter (kategori, lokasi, jurusan, jenis, kondisi), ekspor CSV (Excel) dan cetak laporan.
 - Data master: kategori, lokasi/ruangan, jurusan.
 
+#### QR Code inventaris
+- Setiap barang punya **QR code** di halaman detailnya, bisa **diunduh sebagai PNG** (berisi QR, kode, dan nama barang).
+- **Cetak label QR** dari menu Data Inventaris: pilih barang lewat kotak centang atau cetak semua hasil filter.
+  - Tiga ukuran label: kecil (±27 mm), sedang (±36 mm), besar (±62 mm).
+  - Mode "satu label per unit" mencetak label sebanyak jumlah barang, bernomor `#1/36`, `#2/36`, dst. (maks. 1.000 label sekali cetak).
+- QR berisi alamat `index.php?r=scan&id=…`. Bila dipindai:
+  - pengguna yang sudah masuk langsung dibawa ke detail barang;
+  - yang belum masuk diarahkan ke halaman login, lalu kembali ke barang tersebut setelah login;
+  - bila **Halaman scan publik** diaktifkan di Pengaturan Sekolah, siapa pun dapat melihat ringkasan barang
+    (nama, kode, lokasi, kondisi — **tanpa harga**). Opsi ini mati secara bawaan.
+- **Penting:** agar QR bisa dibuka dari HP, isi **URL aplikasi** di *Pengaturan Sekolah* dengan alamat yang bisa
+  diakses HP, mis. `http://192.168.1.10/sarpras` (IP server di jaringan sekolah) atau nama domain.
+  Bila dibiarkan kosong, alamat dideteksi otomatis dari browser yang dipakai — `localhost` tidak bisa dibuka dari HP,
+  dan aplikasi akan menampilkan peringatan. Cetak ulang label bila URL aplikasi diubah.
+- QR dibuat di browser dengan pustaka [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
+  (Kazuhiko Arase, lisensi MIT) yang sudah disertakan di `assets/vendor/qrcode` — tidak perlu internet.
+
 ### 2. Pengajuan Belanja Barang & Alat
 Dapat dibuat oleh **Guru, Kepala Tata Usaha, Wakil Kepala Sekolah, dan Ketua Jurusan**.
 
@@ -132,7 +149,7 @@ database/
   schema.php           struktur tabel (SQLite & MySQL)
   seed.php             data awal & data contoh
 storage/               database SQLite (jangan dibuka publik)
-assets/                CSS, JS, Bootstrap, unggahan logo
+assets/                CSS, JS (qr.js: pembuat QR & PNG), Bootstrap, pustaka QR, unggahan logo
 ```
 
 ## Keamanan

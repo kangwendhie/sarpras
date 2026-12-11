@@ -69,7 +69,27 @@
     <span><i class="bi bi-circle-fill text-danger"></i> Rusak berat: <strong><?= angka($sum['rb']) ?></strong></span>
 </div>
 
-<div class="card">
+<form class="card" method="get" action="index.php" target="_blank" id="form-label" data-label-form>
+    <input type="hidden" name="r" value="inventaris/label">
+    <?php foreach ($f as $k => $v): ?><?php if ($v !== ''): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e($v) ?>"><?php endif; ?><?php endforeach; ?>
+    <?php if ($pg['rows']): ?>
+        <div class="card-header bg-white d-flex flex-wrap align-items-center gap-2 fw-normal">
+            <span class="fw-semibold me-1"><i class="bi bi-qr-code"></i> Label QR</span>
+            <label class="visually-hidden" for="ukuran">Ukuran label</label>
+            <select class="form-select form-select-sm w-auto" name="ukuran" id="ukuran">
+                <option value="kecil">Kecil (3 kolom)</option>
+                <option value="sedang" selected>Sedang (2 kolom)</option>
+                <option value="besar">Besar (3 kolom, QR besar)</option>
+            </select>
+            <label class="visually-hidden" for="salinan">Jumlah label</label>
+            <select class="form-select form-select-sm w-auto" name="salinan" id="salinan">
+                <option value="1">1 label per barang</option>
+                <option value="unit">1 label per unit (sesuai jumlah)</option>
+            </select>
+            <button class="btn btn-sm btn-primary" data-label-selected disabled><i class="bi bi-printer"></i> Cetak terpilih (<span data-label-count>0</span>)</button>
+            <button class="btn btn-sm btn-outline-primary" name="semua" value="1"><i class="bi bi-printer"></i> Cetak semua hasil filter (<?= angka($pg['total']) ?>)</button>
+        </div>
+    <?php endif; ?>
     <?php if (!$pg['rows']): ?>
         <div class="empty-state">
             <i class="bi bi-box"></i>
@@ -85,6 +105,7 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                 <tr>
+                    <th style="width: 1%"><input class="form-check-input" type="checkbox" data-label-all aria-label="Pilih semua di halaman ini"></th>
                     <th>Kode</th><th>Nama Barang/Alat</th><th>Kategori</th><th>Lokasi</th>
                     <th class="num">Baik</th><th class="num">R. Ringan</th><th class="num">R. Berat</th><th class="num">Jumlah</th><th></th>
                 </tr>
@@ -92,6 +113,7 @@
                 <tbody>
                 <?php foreach ($pg['rows'] as $r): ?>
                     <tr>
+                        <td><input class="form-check-input" type="checkbox" name="ids[]" value="<?= (int)$r['id'] ?>" data-label-item aria-label="Pilih <?= e($r['nama']) ?>"></td>
                         <td class="text-nowrap small"><?= e($r['kode']) ?></td>
                         <td>
                             <a href="<?= e(url('inventaris/lihat', ['id' => $r['id']])) ?>" class="fw-semibold text-decoration-none"><?= e($r['nama']) ?></a>
@@ -119,4 +141,4 @@
         </div>
     <?php endif; ?>
     <div class="card-footer bg-white"><?= pager($pg) ?></div>
-</div>
+</form>
