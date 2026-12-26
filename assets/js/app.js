@@ -193,4 +193,31 @@
         segarkan();
     });
 
+    // Pratinjau format penomoran (Pengaturan Penomoran).
+    document.querySelectorAll('[data-penomoran]').forEach((kartu) => {
+        const format = kartu.querySelector('[data-format]');
+        const digit = kartu.querySelector('[data-digit]');
+        const hasil = kartu.querySelector('[data-pratinjau]');
+        const romawi = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        const susun = (no, jurusan) => {
+            const d = new Date();
+            const peta = {
+                '{NO}': String(Math.max(1, parseInt(no, 10) || 1)).padStart(Math.min(8, Math.max(1, parseInt(digit.value, 10) || 1)), '0'),
+                '{TAHUN}': String(d.getFullYear()), '{TH}': String(d.getFullYear()).slice(-2),
+                '{BULAN}': String(d.getMonth() + 1).padStart(2, '0'), '{ROMAWI}': romawi[d.getMonth() + 1],
+                '{JURUSAN}': jurusan || 'UMUM',
+            };
+            return format.value.toUpperCase().replace(/\{(NO|TAHUN|TH|BULAN|ROMAWI|JURUSAN)\}/g, (m) => peta[m]) || '-';
+        };
+        const baris = kartu.querySelectorAll('[data-baris]');
+        const segarkan = () => {
+            baris.forEach((b, i) => {
+                const teks = susun(b.querySelector('[data-no]').value, b.dataset.jurusan);
+                b.querySelector('[data-contoh]').textContent = teks;
+                if (i === 0) hasil.textContent = teks;
+            });
+        };
+        kartu.addEventListener('input', segarkan);
+    });
+
 })();

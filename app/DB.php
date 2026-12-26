@@ -83,18 +83,35 @@ final class DB
         return self::exec("UPDATE $table SET $set WHERE $where", [...array_values($data), ...$params]);
     }
 
-    /** Jalankan dalam transaksi. */
+    private static bool $dalamTx = false;
+
+    /**
+     * Jalankan dalam transaksi. Dipanggil di dalam transaksi lain: ikut transaksi luar.
+     * SQLite memakai BEGIN IMMEDIATE: kunci tulis diambil di awal sehingga permintaan bersamaan menunggu giliran
+     * (busy_timeout) alih-alih gagal "database is locked" saat beralih dari membaca ke menulis.
+     */
     public static function tx(callable $fn): mixed
     {
         $pdo = self::pdo();
-        $pdo->beginTransaction();
+        if (self::$dalamTx) {
+            return $fn();
+        }
+        $sqlite = self::driver() === 'sqlite';
+        $sqlite ? $pdo->exec('BEGIN IMMEDIATE') : $pdo->beginTransaction();
+        self::$dalamTx = true;
         try {
             $result = $fn();
-            $pdo->commit();
+            $sqlite ? $pdo->exec('COMMIT') : $pdo->commit();
             return $result;
         } catch (Throwable $e) {
-            $pdo->rollBack();
+            try {
+                $sqlite ? $pdo->exec('ROLLBACK') : $pdo->rollBack();
+            } catch (Throwable) {
+                // transaksi sudah dibatalkan oleh database
+            }
             throw $e;
+        } finally {
+            self::$dalamTx = false;
         }
     }
 

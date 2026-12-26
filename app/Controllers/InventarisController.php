@@ -144,15 +144,19 @@ final class InventarisController
             if ($data['nama'] === '') {
                 $errors['nama'] = 'Nama barang/alat wajib diisi.';
             }
-            if ($data['kode'] === '') {
-                $data['kode'] = $row['kode'] ?? PengajuanService::kodeInventarisBaru();
-            } elseif (DB::val('SELECT 1 FROM inventaris WHERE kode = ? AND id <> ?', [$data['kode'], $id])) {
+            if ($data['kode'] === '' && $row) {
+                $data['kode'] = $row['kode'];
+            } elseif ($data['kode'] !== '' && DB::val('SELECT 1 FROM inventaris WHERE kode = ? AND id <> ?', [$data['kode'], $id])) {
                 $errors['kode'] = 'Kode inventaris sudah dipakai.';
             }
             if ($data['tahun_perolehan'] !== null && ($data['tahun_perolehan'] < 1950 || $data['tahun_perolehan'] > (int)date('Y') + 1)) {
                 $errors['tahun_perolehan'] = 'Tahun perolehan tidak valid.';
             }
             if (!$errors) {
+                if ($data['kode'] === '') {
+                    // Kode otomatis diambil setelah isian lolos pemeriksaan agar nomor urut tidak terlewat.
+                    $data['kode'] = PengajuanService::kodeInventarisBaru($data['jurusan_id'] ? (int)$data['jurusan_id'] : null);
+                }
                 $data['updated_at'] = now();
                 if ($row) {
                     DB::tx(static function () use ($id, $row, $data) {

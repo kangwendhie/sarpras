@@ -184,19 +184,12 @@ final class PengajuanService
         ]);
     }
 
+    /** Nomor pengajuan baru sesuai Pengaturan Penomoran. */
     public static function nomorBaru(array $periode, string $jenis, ?string $kodeJurusan): string
     {
-        $tahun = date('Y');
-        $prefix = $jenis === 'jurusan' && $kodeJurusan
-            ? 'PGJ/' . strtoupper($kodeJurusan) . '/' . $tahun . '/'
-            : 'PGU/' . $tahun . '/';
-        $last = DB::val('SELECT nomor FROM pengajuan WHERE nomor LIKE ? ORDER BY id DESC LIMIT 1', [$prefix . '%']);
-        $seq = $last ? ((int)substr((string)$last, strlen($prefix))) + 1 : 1;
-        do {
-            $nomor = $prefix . str_pad((string)$seq, 4, '0', STR_PAD_LEFT);
-            $seq++;
-        } while (DB::val('SELECT 1 FROM pengajuan WHERE nomor = ?', [$nomor]));
-        return $nomor;
+        return $jenis === 'jurusan' && $kodeJurusan
+            ? Penomoran::ambil('pengajuan_jurusan', $kodeJurusan)
+            : Penomoran::ambil('pengajuan_umum');
     }
 
     public static function hitungTotal(int $id): void
@@ -312,7 +305,7 @@ final class PengajuanService
                         continue;
                     }
                     DB::insert('inventaris', [
-                        'kode'                => self::kodeInventarisBaru(),
+                        'kode'                => self::kodeInventarisBaru($p['jurusan_id'] ? (int)$p['jurusan_id'] : null),
                         'nama'                => $it['nama_barang'],
                         'jenis'               => $it['jenis'],
                         'kategori_id'         => $opsi['kategori_id'] ?? null,
@@ -355,16 +348,11 @@ final class PengajuanService
         });
     }
 
-    public static function kodeInventarisBaru(): string
+    /** Kode inventaris baru sesuai Pengaturan Penomoran. */
+    public static function kodeInventarisBaru(?int $jurusanId = null): string
     {
-        $prefix = 'INV/' . date('Y') . '/';
-        $last = DB::val('SELECT kode FROM inventaris WHERE kode LIKE ? ORDER BY id DESC LIMIT 1', [$prefix . '%']);
-        $seq = $last ? ((int)substr((string)$last, strlen($prefix))) + 1 : 1;
-        do {
-            $kode = $prefix . str_pad((string)$seq, 5, '0', STR_PAD_LEFT);
-            $seq++;
-        } while (DB::val('SELECT 1 FROM inventaris WHERE kode = ?', [$kode]));
-        return $kode;
+        $kode = $jurusanId ? (string)DB::val('SELECT kode FROM jurusan WHERE id = ?', [$jurusanId]) : null;
+        return Penomoran::ambil('inventaris', $kode ?: null);
     }
 
     /* ================= Hitungan antrean verifikasi ================= */

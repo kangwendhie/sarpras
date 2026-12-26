@@ -74,4 +74,5 @@ return [
     'data-saya/ubah'       => ['DataSayaController', 'ubah'],
 
     'pengaturan' => ['PengaturanController', 'index'],
+    'penomoran'  => ['PenomoranController', 'index'],
 ];

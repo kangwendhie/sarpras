@@ -78,7 +78,7 @@ const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Jul
     'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 /** Versi struktur database; dinaikkan bila ada tabel/kolom baru (lihat database/migrate.php). */
-const DB_VERSI = 6;
+const DB_VERSI = 7;
 
 /* ---------- Kepegawaian ---------- */
 

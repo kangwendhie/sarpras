@@ -183,6 +183,17 @@ function migrate_db(): void
         }
     }
 
+    if ($versi < 7) {
+        // v7: penghitung penomoran otomatis (kode inventaris, nomor pengajuan) yang formatnya dapat diatur.
+        $pdo->exec("CREATE TABLE IF NOT EXISTS penomoran (
+            jenis VARCHAR(30) NOT NULL,
+            lingkup VARCHAR(60) NOT NULL,
+            terakhir INT NOT NULL DEFAULT 0,
+            updated_at DATETIME NULL,
+            PRIMARY KEY (jenis, lingkup)
+        )$end");
+    }
+
     if (DB::val("SELECT 1 FROM pengaturan WHERE kunci = 'db_versi'")) {
         DB::update('pengaturan', ['nilai' => (string)DB_VERSI], 'kunci = ?', ['db_versi']);
     } else {

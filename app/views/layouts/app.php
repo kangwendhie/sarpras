@@ -38,6 +38,7 @@ if (has_role('kajur', ...ROLES_PIMPINAN)) {
 if (has_role('sarpras', 'admin')) {
     $menu[] = ['Pengelolaan', null, null];
     $menu[] = ['Data Master', 'master', 'database'];
+    $menu[] = ['Pengaturan Penomoran', 'penomoran', 'hash'];
 }
 if (has_role('admin')) {
     $menu[] = ['Pengguna', 'pengguna', 'people'];

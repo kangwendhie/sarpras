@@ -15,6 +15,13 @@ atau **MySQL/MariaDB**, dan Bootstrap 5 (sudah disertakan, bisa dipakai tanpa in
   jumlah per kondisi (**baik / rusak ringan / rusak berat**), harga, tahun perolehan, sumber dana.
 - Pencarian & filter (kategori, lokasi, jurusan, jenis, kondisi), ekspor CSV (Excel) dan cetak laporan.
 - Data master: kategori, lokasi/ruangan, jurusan.
+- **Pengaturan Penomoran** (Wakasek Sarpras & admin, menu *Pengelolaan → Pengaturan Penomoran*): format kode inventaris,
+  nomor pengajuan umum, dan nomor pengajuan jurusan, mis. `{NO}/SARPRAS/{ROMAWI}/{TAHUN}` → `001/SARPRAS/VII/2026`.
+  - Penanda: `{NO}` (nomor urut), `{TAHUN}`, `{TH}`, `{BULAN}`, `{ROMAWI}` (bulan Romawi), `{JURUSAN}` (kode jurusan/UMUM).
+  - Jumlah digit nomor urut, nomor kembali ke 1 setiap tahun/bulan/tidak pernah, dan **nomor urut berikutnya**
+    (mis. melanjutkan penomoran manual sebelumnya). Bila format memuat `{JURUSAN}`, tiap jurusan punya nomor urut sendiri.
+  - Pratinjau langsung saat mengetik. Nomor lama tidak berubah; nomor yang sudah terpakai selalu dilewati, juga saat
+    banyak pengguna menyimpan bersamaan.
 
 #### QR Code inventaris
 - Setiap barang punya **QR code** di halaman detailnya, bisa **diunduh sebagai PNG** (berisi QR, kode, dan nama barang).
