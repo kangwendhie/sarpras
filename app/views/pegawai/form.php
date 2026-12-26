@@ -1,7 +1,7 @@
 <?php
 /** @var ?array $row @var array $data @var array $errors @var array $jurusan @var bool $mandiri */
 $mandiri = !empty($mandiri);
-// Mode mandiri (guru/karyawan memperbarui datanya sendiri): isian kepegawaian dikunci.
+// Mode mandiri (guru/karyawan memperbarui datanya sendiri): isian di luar KOLOM_PEGAWAI_MANDIRI dikunci.
 // Placeholder contoh ditimpa "-" (atribut pertama yang berlaku) agar isian kosong tidak terlihat seperti data.
 $kunci = static fn(string $k): string => $mandiri && !in_array($k, KOLOM_PEGAWAI_MANDIRI, true) ? ' disabled placeholder="-"' : '';
 $err = static fn($k) => isset($errors[$k]) ? '<div class="invalid-feedback d-block">' . e($errors[$k]) . '</div>' : '';
@@ -26,8 +26,8 @@ $v = static fn($k) => e($data[$k] ?? '');
 <?php if ($mandiri): ?>
     <div class="alert alert-info d-flex gap-2" style="max-width: 980px">
         <i class="bi bi-info-circle-fill"></i>
-        <div>Perbarui data pribadi, pendidikan, kontak, dan pas foto Anda. Isian yang terkunci (nama, NIP, NUPTK, dan data kepegawaian)
-            dikelola Kepala Tata Usaha. Bila ada yang keliru, sampaikan kepada Kepala TU.</div>
+        <div>Perbarui seluruh data pribadi Anda: identitas, kepegawaian, pendidikan, kontak, dan pas foto.
+            Pastikan nama, NIP, dan NUPTK sesuai dokumen resmi. Setiap perubahan tercatat dan dapat dilihat Kepala Tata Usaha.</div>
     </div>
 <?php endif; ?>
 

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Data Pribadi Saya: guru/karyawan melihat dan memperbarui data pribadinya sendiri
- * (akun harus terhubung ke data guru & karyawan). Data kepegawaian tetap dikelola Kepala TU.
+ * (akun harus terhubung ke data guru & karyawan). Status aktif dan catatan internal tetap dikelola Kepala TU.
  */
 final class DataSayaController
 {

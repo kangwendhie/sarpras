@@ -128,10 +128,12 @@ const STATUS_SK = [
 ];
 
 /**
- * Isian data pribadi yang boleh diperbarui sendiri oleh guru/karyawan (menu Data Pribadi Saya).
- * Nama, NIP, NUPTK, jenis, dan data kepegawaian tetap dikelola Kepala TU.
+ * Isian yang boleh diperbarui sendiri oleh guru/karyawan (menu Data Pribadi Saya): seluruh data pribadi,
+ * termasuk nama, NIP, NUPTK, dan data kepegawaian. Hanya status aktif dan catatan internal (keterangan)
+ * yang tetap dikelola Kepala TU. Setiap perubahan tercatat di riwayat perubahan data.
  */
 const KOLOM_PEGAWAI_MANDIRI = [
-    'gelar_depan', 'gelar_belakang', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'agama', 'status_kawin',
-    'pendidikan', 'prodi', 'perguruan_tinggi', 'tahun_lulus', 'telepon', 'email', 'alamat',
+    'jenis', 'nama', 'gelar_depan', 'gelar_belakang', 'nip', 'nuptk', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir',
+    'agama', 'status_kawin', 'alamat', 'telepon', 'email', 'pendidikan', 'prodi', 'perguruan_tinggi', 'tahun_lulus',
+    'status_kepegawaian', 'pangkat_golongan', 'jabatan', 'mapel', 'jurusan_id', 'tmt_kerja',
 ];

@@ -83,7 +83,7 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
             <a class="alert-link" href="<?= e(url('data-saya/ubah')) ?>">Lengkapi sekarang</a>
         </div>
     <?php endif; ?>
-    <p class="text-muted small">Nama, NIP, NUPTK, status kepegawaian, dan jabatan dikelola Kepala Tata Usaha; bila ada yang keliru, sampaikan kepada Kepala TU.
+    <p class="text-muted small">Anda dapat memperbarui seluruh data pribadi melalui tombol <em>Perbarui Data Saya</em>; setiap perubahan tercatat dan dapat dilihat Kepala TU.
         SK yang Anda tambahkan sendiri akan diverifikasi Kepala TU terlebih dahulu.</p>
 <?php endif; ?>
 

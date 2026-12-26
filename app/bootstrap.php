@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('BASE_PATH', dirname(__DIR__));
-define('APP_VERSION', '1.8.1');
+define('APP_VERSION', '1.9.0');
 
 $configFile = is_file(BASE_PATH . '/config.php') ? BASE_PATH . '/config.php' : BASE_PATH . '/config.sample.php';
 $GLOBALS['__config'] = require $configFile;

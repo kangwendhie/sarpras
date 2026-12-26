@@ -96,9 +96,10 @@ Dikelola **Kepala Tata Usaha** dan **Administrator**; **Kepala Sekolah** dapat m
   dengan akun lama ditandai. *Cetak Daftar Akun* mencetak nama pengguna & kata sandi awal untuk dibagikan (hanya akun yang
   belum mengganti kata sandi). Admin bisa mengatur ulang kata sandi pengguna yang lupa ke `guru123`.
 - **Data Pribadi Saya** (guru & karyawan yang akunnya terhubung ke data kepegawaian): melihat data, arsip SK, dan mencetak
-  biodata sendiri, serta **memperbarui data pribadi** (gelar, NIK, tempat/tanggal lahir, agama, status perkawinan, pendidikan,
-  telepon, email, alamat, pas foto). Nama, NIP, NUPTK, jenis, dan data kepegawaian terkunci; tetap dikelola Kepala TU.
-  Dasbor mengingatkan bila data penting belum diisi.
+  biodata sendiri, serta **memperbarui seluruh data pribadinya**: nama, gelar, NIP, NUPTK, NIK, jenis (guru/karyawan),
+  identitas, data kepegawaian (status, pangkat, TMT, jabatan, mapel, jurusan), pendidikan, kontak, dan pas foto.
+  Hanya status aktif dan catatan internal yang tetap dikelola Kepala TU. NIP/NUPTK/NIK tetap dicek agar tidak dobel,
+  dan setiap perubahan tercatat di *Riwayat Perubahan Data*. Dasbor mengingatkan bila data penting belum diisi.
 - **SK mandiri**: guru/karyawan dapat menambahkan SK pengangkatan (dan SK mengajar khusus guru) miliknya sendiri dari
   *Data Pribadi Saya*, wajib disertai scan SK. SK tersebut berstatus *Menunggu verifikasi*; Kepala TU memeriksanya
   (isian di samping pratinjau scan) lalu **memverifikasi** atau **mengembalikan untuk diperbaiki** dengan catatan.
