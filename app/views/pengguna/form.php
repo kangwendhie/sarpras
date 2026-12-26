@@ -79,3 +79,20 @@ $inv = static fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
         <a class="btn btn-light" href="<?= e(url('pengguna')) ?>">Batal</a>
     </div>
 </form>
+
+<?php if ($row && (int)$row['id'] !== uid()): ?>
+    <div class="card mt-4" style="max-width: 860px">
+        <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+            <div>
+                <div class="fw-semibold">Atur ulang kata sandi</div>
+                <div class="small text-muted">Untuk pengguna yang lupa kata sandi. Kata sandi menjadi <code><?= e(PASSWORD_AWAL) ?></code> dan wajib diganti saat masuk berikutnya.
+                    <?php if (!empty($row['wajib_ganti_password'])): ?><br><span class="badge text-bg-warning">Saat ini masih memakai kata sandi awal</span><?php endif; ?></div>
+            </div>
+            <form method="post" action="<?= e(url('pengguna/reset')) ?>" data-confirm="Atur ulang kata sandi <?= e($row['nama']) ?> menjadi <?= e(PASSWORD_AWAL) ?>?">
+                <?= csrf_field() ?>
+                <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                <button class="btn btn-outline-warning"><i class="bi bi-arrow-counterclockwise"></i> Atur Ulang ke <?= e(PASSWORD_AWAL) ?></button>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>

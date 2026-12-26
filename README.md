@@ -89,6 +89,12 @@ Dikelola **Kepala Tata Usaha** dan **Administrator**; **Kepala Sekolah** dapat m
   sebelum menyimpan; baris yang salah tidak ikut disimpan. Data yang sudah ada (dicocokkan lewat NIP, NUPTK, NIK, atau nama)
   dapat dilewati atau diperbarui. Juga menerima `.csv`; hasil *Ekspor CSV* memakai kolom yang sama sehingga bisa diubah
   lalu diimpor ulang.
+- **Akun dari data guru & karyawan** (admin, menu *Pengguna → Buat dari Data Guru & Karyawan*): membuat akun sekaligus
+  untuk guru/karyawan aktif yang belum punya akun. Nama pengguna dibuat dari nama (mis. `siti.aminah`) atau NIP/NUPTK,
+  peran bisa dipilih untuk guru dan karyawan, dan kata sandi awal **`guru123`**. Pengguna **wajib mengganti kata sandi**
+  saat pertama masuk sebelum dapat membuka menu lain. Akun lama dengan NIP yang sama cukup ditautkan, nama yang mirip
+  dengan akun lama ditandai. *Cetak Daftar Akun* mencetak nama pengguna & kata sandi awal untuk dibagikan (hanya akun yang
+  belum mengganti kata sandi). Admin bisa mengatur ulang kata sandi pengguna yang lupa ke `guru123`.
 - Berkas dan foto disimpan di `storage/arsip/` dengan nama acak dan hanya bisa dibuka oleh pengguna yang berhak.
 - **Laporan cetak** (menu *Laporan Kepegawaian*), semuanya dengan kop sekolah & tanda tangan, juga ekspor CSV:
   - Daftar guru & karyawan beserta rekapitulasi (jenis, L/P, status kepegawaian).
@@ -142,6 +148,8 @@ Lalu buka http://localhost:8000.
 4. **Periode & Cut Off** (sarpras): buka periode pengajuan dan tentukan batas akhirnya.
 5. **Kepegawaian → Guru & Karyawan** (KTU): isi data pegawai satu per satu atau sekaligus lewat **Impor Excel**, lalu unggah
    SK pengangkatan dan SK mengajar dari halaman detailnya.
+6. **Pengguna → Buat dari Data Guru & Karyawan** (admin): buat akun untuk semua guru & karyawan (kata sandi awal `guru123`),
+   cetak daftar akunnya untuk dibagikan, lalu atur peran khusus (Kajur, Wakasek Sarpras, dll.) satu per satu.
 
 ---
 

@@ -78,11 +78,19 @@ final class AuthController
                 }
                 if (strlen($baru) < 6) {
                     $errors['password_baru'] = 'Kata sandi baru minimal 6 karakter.';
+                } elseif ($baru === PASSWORD_AWAL || $baru === $lama) {
+                    $errors['password_baru'] = 'Gunakan kata sandi baru yang berbeda dari kata sandi lama.';
                 } elseif ($baru !== (string)($_POST['password_konfirmasi'] ?? '')) {
                     $errors['password_konfirmasi'] = 'Konfirmasi kata sandi tidak sama.';
                 }
                 if (!$errors) {
-                    DB::update('users', ['password' => password_hash($baru, PASSWORD_DEFAULT), 'updated_at' => now()], 'id = ?', [$u['id']]);
+                    DB::update('users', ['password' => password_hash($baru, PASSWORD_DEFAULT), 'wajib_ganti_password' => 0,
+                        'updated_at' => now()], 'id = ?', [$u['id']]);
+                    session_regenerate_id(true);
+                    if (!empty($u['wajib_ganti_password'])) {
+                        flash('success', 'Kata sandi berhasil diubah. Selamat menggunakan aplikasi.');
+                        redirect('dashboard');
+                    }
                     flash('success', 'Kata sandi berhasil diubah.');
                     redirect('profil');
                 }

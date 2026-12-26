@@ -83,3 +83,7 @@ body.label-page .paper { padding: 1cm; }
 td.biodata-sub { font-weight: 700; padding-top: 6px !important; }
 td.biodata-k { width: 45mm; padding-left: 10px !important; }
 table.tbl.rekap-kecil { width: auto; min-width: 45%; }
+
+/* Daftar akun pengguna */
+.petunjuk-akun { border: 1px solid #000; padding: 6px 8px; margin-bottom: .8rem; font-size: 12px; }
+table.tbl td.akun-mono { font-family: Consolas, "Courier New", monospace; font-size: 13px; white-space: nowrap; }

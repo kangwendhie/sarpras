@@ -62,6 +62,34 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
                     <dt>Telepon</dt><dd><?= $d($p['telepon']) ?></dd>
                     <dt>Email</dt><dd class="text-break"><?= $d($p['email']) ?></dd>
                 </dl>
+                <?php if ($akun !== null): $u = $akun['u']; ?>
+                    <div class="akun-pegawai text-start small mt-3 pt-3 border-top">
+                        <div class="fw-semibold mb-1"><i class="bi bi-person-lock"></i> Akun aplikasi</div>
+                        <?php if ($u && !$akun['tautkan']): ?>
+                            <a href="<?= e(url('pengguna/form', ['id' => $u['id']])) ?>"><code><?= e($u['username']) ?></code></a> · <?= e(role_label($u['role'])) ?>
+                            <?= !$u['aktif'] ? '<span class="badge text-bg-secondary">Nonaktif</span>' : ($u['wajib_ganti_password'] ? '<span class="badge text-bg-warning">Kata sandi awal</span>' : '') ?>
+                        <?php elseif ($u): ?>
+                            <div class="text-muted mb-2">Ada akun <code><?= e($u['username']) ?></code> dengan NIP yang sama.</div>
+                            <form method="post" action="<?= e(url('pengguna/dari-pegawai')) ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="pilih[]" value="<?= (int)$p['id'] ?>">
+                                <input type="hidden" name="kembali" value="pegawai">
+                                <button class="btn btn-sm btn-outline-primary"><i class="bi bi-link-45deg"></i> Tautkan Akun</button>
+                            </form>
+                        <?php elseif ($p['aktif']): ?>
+                            <div class="text-muted mb-2">Belum punya akun.</div>
+                            <form method="post" action="<?= e(url('pengguna/dari-pegawai')) ?>" data-confirm="Buat akun untuk <?= e(nama_gelar($p)) ?> dengan kata sandi awal <?= e(PASSWORD_AWAL) ?>?">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="pilih[]" value="<?= (int)$p['id'] ?>">
+                                <input type="hidden" name="jenis" value="<?= e($p['jenis']) ?>">
+                                <input type="hidden" name="kembali" value="pegawai">
+                                <button class="btn btn-sm btn-outline-primary"><i class="bi bi-person-plus"></i> Buat Akun</button>
+                            </form>
+                        <?php else: ?>
+                            <div class="text-muted">Belum punya akun.</div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

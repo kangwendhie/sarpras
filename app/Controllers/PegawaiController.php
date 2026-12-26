@@ -115,6 +115,7 @@ final class PegawaiController
             'skp'    => SkController::daftarPengangkatan((int)$p['id']),
             'skm'    => SkController::daftarMengajar((int)$p['id']),
             'kelola' => self::bolehKelola(),
+            'akun'   => has_role('admin') ? AkunPegawaiController::akunPegawai($p) : null,
         ]);
     }
 
@@ -262,6 +263,7 @@ final class PegawaiController
         DB::tx(static function () use ($p) {
             DB::exec('DELETE FROM sk_pengangkatan WHERE pegawai_id = ?', [$p['id']]);
             DB::exec('DELETE FROM sk_mengajar WHERE pegawai_id = ?', [$p['id']]);
+            DB::exec('UPDATE users SET pegawai_id = NULL WHERE pegawai_id = ?', [$p['id']]);
             DB::exec('DELETE FROM pegawai WHERE id = ?', [$p['id']]);
         });
         Arsip::hapus($p['foto']);

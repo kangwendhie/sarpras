@@ -122,6 +122,27 @@ function migrate_db(): void
         }
     }
 
+    if ($versi < 4) {
+        // v4: akun pengguna terhubung ke data guru/karyawan & kewajiban ganti kata sandi awal.
+        $ada = $my
+            ? array_column(DB::all('SHOW COLUMNS FROM users'), 'Field')
+            : array_column(DB::all('PRAGMA table_info(users)'), 'name');
+        if (!in_array('pegawai_id', $ada, true)) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN pegawai_id $fk NULL");
+        }
+        if (!in_array('wajib_ganti_password', $ada, true)) {
+            $pdo->exec('ALTER TABLE users ADD COLUMN wajib_ganti_password INT NOT NULL DEFAULT 0');
+        }
+        if ($my) {
+            $idx = array_column(DB::all('SHOW INDEX FROM users'), 'Key_name');
+            if (!in_array('idx_users_pegawai', $idx, true)) {
+                $pdo->exec('CREATE INDEX idx_users_pegawai ON users(pegawai_id)');
+            }
+        } else {
+            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_users_pegawai ON users(pegawai_id)');
+        }
+    }
+
     if (DB::val("SELECT 1 FROM pengaturan WHERE kunci = 'db_versi'")) {
         DB::update('pengaturan', ['nilai' => (string)DB_VERSI], 'kunci = ?', ['db_versi']);
     } else {

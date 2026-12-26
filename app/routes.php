@@ -25,6 +25,9 @@ return [
     'pengguna'       => ['PenggunaController', 'index'],
     'pengguna/form'  => ['PenggunaController', 'form'],
     'pengguna/hapus' => ['PenggunaController', 'hapus'],
+    'pengguna/reset' => ['PenggunaController', 'reset'],
+    'pengguna/dari-pegawai' => ['AkunPegawaiController', 'index'],
+    'pengguna/cetak-akun'   => ['AkunPegawaiController', 'cetak'],
 
     'periode'        => ['PeriodeController', 'index'],
     'periode/form'   => ['PeriodeController', 'form'],

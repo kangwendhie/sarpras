@@ -5,8 +5,15 @@
         <p class="subtitle"><?= e(role_label($u['role'])) ?><?= $u['jurusan_nama'] ? ' · ' . e($u['jurusan_nama']) : '' ?><?= $u['unit'] ? ' · ' . e($u['unit']) : '' ?></p>
     </div>
 </div>
+<?php if (!empty($u['wajib_ganti_password'])): ?>
+    <div class="alert alert-warning d-flex gap-2" role="alert">
+        <i class="bi bi-shield-lock-fill"></i>
+        <div><strong>Ganti kata sandi Anda terlebih dahulu.</strong> Akun ini masih memakai kata sandi awal dari sekolah.
+            Isi kata sandi lama dengan kata sandi awal tersebut, lalu buat kata sandi baru. Menu lain dapat dipakai setelah kata sandi diganti.</div>
+    </div>
+<?php endif; ?>
 <div class="row g-4">
-    <div class="col-lg-6">
+    <div class="col-lg-6<?= !empty($u['wajib_ganti_password']) ? ' order-lg-2' : '' ?>">
         <div class="card h-100">
             <div class="card-header">Data Diri</div>
             <div class="card-body">

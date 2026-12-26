@@ -12,6 +12,12 @@ const ROLES = [
     'guru'      => 'Guru',
 ];
 
+/** Kata sandi awal akun yang dibuat dari data guru & karyawan (wajib diganti saat pertama masuk). */
+const PASSWORD_AWAL = 'guru123';
+
+/** Peran yang boleh diberikan sekaligus saat membuat akun dari data guru & karyawan. */
+const ROLES_AKUN_MASSAL = ['guru', 'kepala_tu', 'wakasek'];
+
 /** Peran yang boleh membuat pengajuan belanja. */
 const ROLES_PENGAJU = ['guru', 'kepala_tu', 'wakasek', 'kajur'];
 
@@ -72,7 +78,7 @@ const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Jul
     'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 /** Versi struktur database; dinaikkan bila ada tabel/kolom baru (lihat database/migrate.php). */
-const DB_VERSI = 3;
+const DB_VERSI = 4;
 
 /* ---------- Kepegawaian ---------- */
 

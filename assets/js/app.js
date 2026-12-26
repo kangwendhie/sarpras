@@ -172,4 +172,25 @@
         sw.addEventListener('change', () => tabel?.classList.toggle('hanya-galat', sw.checked));
     });
 
+    // Pilih semua kotak centang: <input data-pilih-semua="grup">, anggota <input data-pilih="grup">,
+    // penghitung <span data-hitung-pilih="grup">.
+    document.querySelectorAll('[data-pilih-semua]').forEach((semua) => {
+        const grup = semua.dataset.pilihSemua;
+        const anggota = () => document.querySelectorAll('[data-pilih="' + grup + '"]');
+        const hitung = document.querySelector('[data-hitung-pilih="' + grup + '"]');
+        const segarkan = () => {
+            const all = anggota();
+            const n = Array.from(all).filter((c) => c.checked).length;
+            semua.checked = n > 0 && n === all.length;
+            semua.indeterminate = n > 0 && n < all.length;
+            if (hitung) hitung.textContent = n + ' dari ' + all.length + ' dicentang';
+        };
+        semua.addEventListener('change', () => {
+            anggota().forEach((c) => { c.checked = semua.checked; });
+            segarkan();
+        });
+        anggota().forEach((c) => c.addEventListener('change', segarkan));
+        segarkan();
+    });
+
 })();

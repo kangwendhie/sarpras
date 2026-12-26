@@ -8,7 +8,7 @@ final class PenggunaController
         require_role('admin');
         $where = ['1 = 1'];
         $params = [];
-        $f = ['q' => (string)query('q'), 'role' => (string)query('role'), 'jurusan_id' => (string)query('jurusan_id')];
+        $f = ['q' => (string)query('q'), 'role' => (string)query('role'), 'jurusan_id' => (string)query('jurusan_id'), 'awal' => (string)query('awal')];
         if ($f['q'] !== '') {
             $where[] = '(u.nama LIKE ? OR u.username LIKE ? OR u.nip LIKE ? OR u.unit LIKE ?)';
             $like = '%' . $f['q'] . '%';
@@ -18,15 +18,22 @@ final class PenggunaController
             $where[] = 'u.role = ?';
             $params[] = $f['role'];
         }
+        if ($f['awal'] === '1') {
+            $where[] = 'u.wajib_ganti_password = 1';
+        }
         if ($f['jurusan_id'] !== '') {
             $where[] = 'u.jurusan_id = ?';
             $params[] = (int)$f['jurusan_id'];
         }
         $w = implode(' AND ', $where);
         $pg = paginate("SELECT COUNT(*) FROM users u WHERE $w",
-            "SELECT u.*, j.kode AS jurusan_kode FROM users u LEFT JOIN jurusan j ON j.id = u.jurusan_id WHERE $w ORDER BY u.aktif DESC, u.role, u.nama",
+            "SELECT u.*, j.kode AS jurusan_kode, p.id AS pegawai_ada FROM users u LEFT JOIN jurusan j ON j.id = u.jurusan_id
+              LEFT JOIN pegawai p ON p.id = u.pegawai_id WHERE $w ORDER BY u.aktif DESC, u.role, u.nama",
             $params, 25);
-        view('pengguna/index', ['title' => 'Pengguna', 'pg' => $pg, 'f' => $f, 'jurusan' => DB::all('SELECT id, kode, nama FROM jurusan ORDER BY kode')]);
+        $belum = (int)DB::val('SELECT COUNT(*) FROM pegawai p WHERE p.aktif = 1 AND NOT EXISTS (SELECT 1 FROM users u WHERE u.pegawai_id = p.id)');
+        view('pengguna/index', ['title' => 'Pengguna', 'pg' => $pg, 'f' => $f, 'belumAkun' => $belum,
+            'jumlahAwal' => (int)DB::val('SELECT COUNT(*) FROM users WHERE wajib_ganti_password = 1 AND aktif = 1'),
+            'jurusan' => DB::all('SELECT id, kode, nama FROM jurusan ORDER BY kode')]);
     }
 
     public static function form(): void
@@ -83,6 +90,8 @@ final class PenggunaController
             if (!$errors) {
                 if ($password !== '') {
                     $data['password'] = password_hash($password, PASSWORD_DEFAULT);
+                    // Kata sandi awal sekolah wajib diganti pemiliknya; kata sandi lain dianggap sudah pribadi.
+                    $data['wajib_ganti_password'] = ($password === PASSWORD_AWAL && (int)($row['id'] ?? 0) !== uid()) ? 1 : 0;
                 }
                 $data['updated_at'] = now();
                 if ($row) {
@@ -98,6 +107,26 @@ final class PenggunaController
         }
         view('pengguna/form', ['title' => $row ? 'Ubah Pengguna' : 'Tambah Pengguna', 'row' => $row, 'data' => $data,
             'errors' => $errors, 'jurusan' => DB::all('SELECT id, kode, nama FROM jurusan ORDER BY kode')]);
+    }
+
+    /** Atur ulang kata sandi ke kata sandi awal (mis. pengguna lupa kata sandi). */
+    public static function reset(): void
+    {
+        require_role('admin');
+        $id = (int)input('id');
+        $row = is_post() ? DB::one('SELECT * FROM users WHERE id = ?', [$id]) : null;
+        if (!$row) {
+            redirect('pengguna');
+        }
+        if ($id === uid()) {
+            flash('danger', 'Kata sandi akun sendiri diganti melalui menu Profil.');
+            redirect('pengguna/form', ['id' => $id]);
+        }
+        DB::update('users', ['password' => password_hash(PASSWORD_AWAL, PASSWORD_DEFAULT), 'wajib_ganti_password' => 1,
+            'updated_at' => now()], 'id = ?', [$id]);
+        flash('success', 'Kata sandi "' . $row['nama'] . '" diatur ulang menjadi "' . PASSWORD_AWAL
+            . '". Pengguna wajib menggantinya saat masuk berikutnya.');
+        redirect('pengguna/form', ['id' => $id]);
     }
 
     public static function hapus(): void

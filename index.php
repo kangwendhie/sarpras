@@ -43,6 +43,11 @@ if (!$public && !user()) {
     redirect('login');
 }
 
+if (!$public && (int)(user()['wajib_ganti_password'] ?? 0) === 1 && !in_array($route, ['profil', 'logout'], true)) {
+    // Akun yang masih memakai kata sandi awal wajib menggantinya sebelum memakai aplikasi.
+    redirect('profil');
+}
+
 try {
     $class::$method();
 } catch (Throwable $e) {
