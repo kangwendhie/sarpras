@@ -15,7 +15,7 @@ $labelPegawai = 'Guru / karyawan';
             <li class="breadcrumb-item active" aria-current="page"><?= $row ? 'Ubah' : 'Tambah' ?></li>
         </ol></nav>
         <h1><?= e($title) ?></h1>
-        <p class="subtitle">SK CPNS/PNS, PPPK, pengangkatan yayasan, honorer, kenaikan pangkat, mutasi, dan lainnya.</p>
+        <p class="subtitle">SK CPNS/PNS, PPPK, pengangkatan yayasan, honorer, kenaikan pangkat, mutasi, pembagian tugas, dan lainnya.</p>
     </div>
 </div>
 

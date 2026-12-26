@@ -79,7 +79,7 @@ Dikelola **Kepala Tata Usaha** dan **Administrator**; **Kepala Sekolah** dapat m
   kepegawaian (PNS/PPPK/GTY/GTT/honorer, pangkat/golongan, jabatan, mata pelajaran, jurusan, TMT), pendidikan terakhir,
   kontak & alamat, serta **pas foto**. Pegawai yang pindah/pensiun cukup ditandai *tidak aktif* agar riwayatnya tetap tersimpan.
   NIP (18 digit), NUPTK dan NIK (16 digit) diperiksa formatnya dan tidak boleh ganda.
-- **Arsip SK Pengangkatan**: SK CPNS/PNS, PPPK, yayasan, honorer, kenaikan pangkat, mutasi, jabatan — nomor, tanggal, TMT,
+- **Arsip SK Pengangkatan**: SK CPNS/PNS, PPPK, yayasan, honorer, kenaikan pangkat, mutasi, jabatan, pembagian tugas — nomor, tanggal, TMT,
   pejabat penetap, beserta **berkas scan** (PDF/JPG/PNG, maks. 5 MB).
 - **Arsip SK Mengajar** (pembagian tugas mengajar): tahun ajaran, semester, mata pelajaran, kelas, jam per minggu (JJM),
   tugas tambahan, beserta berkas scan.

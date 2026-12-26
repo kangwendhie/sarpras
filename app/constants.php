@@ -106,15 +106,16 @@ const STATUS_KAWIN = ['Belum kawin', 'Kawin', 'Cerai hidup', 'Cerai mati'];
 const PENDIDIKAN = ['SD', 'SMP', 'SMA/SMK', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3'];
 
 const JENIS_SK_PENGANGKATAN = [
-    'cpns'      => 'CPNS',
-    'pns'       => 'PNS',
-    'pppk'      => 'PPPK',
-    'yayasan'   => 'Pengangkatan Tetap Yayasan (GTY/PTY)',
-    'honorer'   => 'Honorer / GTT / PTT',
-    'pangkat'   => 'Kenaikan Pangkat / Golongan',
-    'mutasi'    => 'Mutasi / Penempatan',
-    'jabatan'   => 'Pengangkatan Jabatan',
-    'lainnya'   => 'Lainnya',
+    'cpns'            => 'CPNS',
+    'pns'             => 'PNS',
+    'pppk'            => 'PPPK',
+    'yayasan'         => 'Pengangkatan Tetap Yayasan (GTY/PTY)',
+    'honorer'         => 'Honorer / GTT / PTT',
+    'pangkat'         => 'Kenaikan Pangkat / Golongan',
+    'mutasi'          => 'Mutasi / Penempatan',
+    'jabatan'         => 'Pengangkatan Jabatan',
+    'pembagian_tugas' => 'Pembagian Tugas',
+    'lainnya'         => 'Lainnya',
 ];
 
 const SEMESTER = ['ganjil' => 'Ganjil', 'genap' => 'Genap'];
