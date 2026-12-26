@@ -14,6 +14,7 @@ if (!array_key_exists('aktif', $saringan)) {
         <a class="btn btn-outline-secondary" href="<?= e(url('pegawai', $saringan + ['export' => 'csv'])) ?>"><i class="bi bi-filetype-csv"></i> Ekspor CSV</a>
         <a class="btn btn-outline-secondary" target="_blank" href="<?= e(url('pegawai/cetak', $saringan)) ?>"><i class="bi bi-printer"></i> Cetak Daftar</a>
         <?php if ($kelola): ?>
+            <a class="btn btn-outline-primary" href="<?= e(url('pegawai/impor')) ?>"><i class="bi bi-file-earmark-arrow-up"></i> Impor Excel</a>
             <a class="btn btn-primary" href="<?= e(url('pegawai/form')) ?>"><i class="bi bi-person-plus"></i> Tambah</a>
         <?php endif; ?>
     </div>
@@ -69,7 +70,12 @@ if (!array_key_exists('aktif', $saringan)) {
                 Tidak ada data yang cocok dengan filter. <a href="<?= e(url('pegawai')) ?>">Atur ulang filter</a>
             <?php else: ?>
                 Belum ada data guru dan karyawan.
-                <?php if ($kelola): ?><div class="mt-2"><a class="btn btn-primary btn-sm" href="<?= e(url('pegawai/form')) ?>">Tambah data pertama</a></div><?php endif; ?>
+                <?php if ($kelola): ?>
+                    <div class="mt-2 d-flex gap-2 justify-content-center flex-wrap">
+                        <a class="btn btn-primary btn-sm" href="<?= e(url('pegawai/form')) ?>">Tambah data pertama</a>
+                        <a class="btn btn-outline-primary btn-sm" href="<?= e(url('pegawai/impor')) ?>"><i class="bi bi-file-earmark-arrow-up"></i> Impor banyak data dari Excel</a>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
     <?php else: ?>

@@ -201,3 +201,5 @@ a.stat-card:hover { box-shadow: 0 4px 14px rgba(16, 40, 60, .1); }
 .foto-pegawai { width: 132px; height: 176px; object-fit: cover; border-radius: .5rem; border: 1px solid #dfe4e9; background: #f4f6f8; }
 .foto-pegawai.foto-kecil { width: 64px; height: 85px; }
 .foto-kosong { display: grid; place-items: center; font-size: 3.5rem; color: #b6c0ca; }
+.ringkas-impor { min-width: 104px; padding: .35rem .85rem; border-left: 4px solid; border-radius: .375rem; background: #f8fafb; }
+table.hanya-galat tbody tr:not(.baris-galat) { display: none; }

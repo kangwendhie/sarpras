@@ -83,6 +83,12 @@ Dikelola **Kepala Tata Usaha** dan **Administrator**; **Kepala Sekolah** dapat m
   pejabat penetap, beserta **berkas scan** (PDF/JPG/PNG, maks. 5 MB).
 - **Arsip SK Mengajar** (pembagian tugas mengajar): tahun ajaran, semester, mata pelajaran, kelas, jam per minggu (JJM),
   tugas tambahan, beserta berkas scan.
+- **Impor dari Excel**: unduh template `.xlsx` (menu *Guru & Karyawan → Impor Excel*), isi, lalu unggah. Template sudah
+  memiliki daftar pilihan untuk kolom berpilihan, kolom NIP/NUPTK/NIK/telepon/tanggal berformat Teks (agar angka panjang
+  dan angka 0 di depan tidak rusak), serta lembar *Petunjuk*. Aplikasi menampilkan **pratinjau** dan kesalahan per baris
+  sebelum menyimpan; baris yang salah tidak ikut disimpan. Data yang sudah ada (dicocokkan lewat NIP, NUPTK, NIK, atau nama)
+  dapat dilewati atau diperbarui. Juga menerima `.csv`; hasil *Ekspor CSV* memakai kolom yang sama sehingga bisa diubah
+  lalu diimpor ulang.
 - Berkas dan foto disimpan di `storage/arsip/` dengan nama acak dan hanya bisa dibuka oleh pengguna yang berhak.
 - **Laporan cetak** (menu *Laporan Kepegawaian*), semuanya dengan kop sekolah & tanda tangan, juga ekspor CSV:
   - Daftar guru & karyawan beserta rekapitulasi (jenis, L/P, status kepegawaian).
@@ -134,7 +140,8 @@ Lalu buka http://localhost:8000.
    (isi jurusan untuk guru produktif), KTU, wakasek, kepala sekolah.
 3. **Data Master → Kategori & Lokasi** (sarpras), lalu isi **Data Inventaris**.
 4. **Periode & Cut Off** (sarpras): buka periode pengajuan dan tentukan batas akhirnya.
-5. **Kepegawaian → Guru & Karyawan** (KTU): isi data pegawai, lalu unggah SK pengangkatan dan SK mengajar dari halaman detailnya.
+5. **Kepegawaian → Guru & Karyawan** (KTU): isi data pegawai satu per satu atau sekaligus lewat **Impor Excel**, lalu unggah
+   SK pengangkatan dan SK mengajar dari halaman detailnya.
 
 ---
 
@@ -149,6 +156,8 @@ app/
   routes.php           daftar rute
   PengajuanService.php aturan alur pengajuan, cut off & verifikasi
   Arsip.php            unggah & pengiriman berkas SK / foto pegawai
+  PegawaiImpor.php     template & impor data guru/karyawan
+  Xlsx.php             baca/tulis Excel .xlsx tanpa pustaka tambahan
   Controllers/         pengendali halaman
   views/               tampilan
 database/

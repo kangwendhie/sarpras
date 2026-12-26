@@ -166,4 +166,10 @@
         }, true);
     });
 
+    // Pratinjau impor: tampilkan hanya baris bermasalah.
+    document.querySelectorAll('[data-saring-galat]').forEach((sw) => {
+        const tabel = document.querySelector(sw.dataset.saringGalat);
+        sw.addEventListener('change', () => tabel?.classList.toggle('hanya-galat', sw.checked));
+    });
+
 })();

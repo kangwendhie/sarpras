@@ -84,17 +84,11 @@ final class PegawaiController
         if (query('export') === 'csv') {
             $rows = [];
             foreach (DB::all($sql, $params) as $i => $p) {
-                $rows[] = [$i + 1, nama_gelar($p), JENIS_PEGAWAI[$p['jenis']] ?? $p['jenis'], $p['nip'], $p['nuptk'], $p['nik'],
-                    $p['jenis_kelamin'], $p['tempat_lahir'], $p['tanggal_lahir'], $p['agama'], $p['status_kawin'], $p['alamat'], $p['telepon'],
-                    $p['email'], $p['pendidikan'], $p['prodi'], $p['perguruan_tinggi'], $p['tahun_lulus'],
-                    STATUS_PEGAWAI[$p['status_kepegawaian']] ?? $p['status_kepegawaian'], $p['pangkat_golongan'], $p['jabatan'], $p['mapel'],
-                    $p['jurusan_kode'], $p['tmt_kerja'], $p['aktif'] ? 'Aktif' : 'Tidak aktif', $p['jml_skp'], $p['jml_skm'], $p['keterangan']];
+                $rows[] = array_merge([$i + 1], PegawaiImpor::barisEkspor($p), [$p['jml_skp'], $p['jml_skm']]);
             }
+            // Kolom sama dengan template impor, sehingga hasil ekspor bisa diubah lalu diimpor ulang.
             csv_download('data-guru-karyawan-' . date('Ymd') . '.csv',
-                ['No', 'Nama Lengkap', 'Jenis', 'NIP', 'NUPTK', 'NIK', 'L/P', 'Tempat Lahir', 'Tanggal Lahir', 'Agama', 'Status Perkawinan',
-                    'Alamat', 'Telepon', 'Email', 'Pendidikan', 'Program Studi', 'Perguruan Tinggi', 'Tahun Lulus', 'Status Kepegawaian',
-                    'Pangkat/Golongan', 'Jabatan', 'Mata Pelajaran', 'Jurusan', 'TMT Bertugas', 'Keadaan', 'Jumlah SK Pengangkatan',
-                    'Jumlah SK Mengajar', 'Keterangan'], $rows);
+                array_merge(['No'], PegawaiImpor::judulKolom(), ['Jumlah SK Pengangkatan', 'Jumlah SK Mengajar']), $rows);
         }
 
         $pg = paginate("SELECT COUNT(*) FROM pegawai p WHERE $where", $sql, $params, 25);
@@ -173,32 +167,12 @@ final class PegawaiController
                 'aktif'              => input('aktif') ? 1 : 0,
                 'keterangan'         => $teks('keterangan', 1000),
             ];
-            if ($data['nama'] === '') {
-                $errors['nama'] = 'Nama wajib diisi.';
-            }
-            foreach (['nip' => [18, 'NIP'], 'nuptk' => [16, 'NUPTK'], 'nik' => [16, 'NIK']] as $k => [$len, $lbl]) {
-                if ($data[$k] === null) {
-                    continue;
-                }
-                if (strlen($data[$k]) !== $len) {
-                    $errors[$k] = "$lbl harus $len digit angka.";
-                } elseif (DB::val("SELECT 1 FROM pegawai WHERE $k = ? AND id <> ?", [$data[$k], $id])) {
-                    $errors[$k] = "$lbl sudah dipakai oleh data lain.";
-                }
-            }
+            $errors = self::validasi($data, $id);
             if (trim((string)input('tanggal_lahir')) !== '' && $data['tanggal_lahir'] === null) {
                 $errors['tanggal_lahir'] = 'Tanggal lahir tidak valid.';
-            } elseif ($data['tanggal_lahir'] !== null && $data['tanggal_lahir'] > date('Y-m-d')) {
-                $errors['tanggal_lahir'] = 'Tanggal lahir tidak boleh di masa depan.';
             }
             if (trim((string)input('tmt_kerja')) !== '' && $data['tmt_kerja'] === null) {
                 $errors['tmt_kerja'] = 'Tanggal tidak valid.';
-            }
-            if ($data['email'] !== null && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-                $errors['email'] = 'Format email tidak valid.';
-            }
-            if ($data['tahun_lulus'] !== null && ($data['tahun_lulus'] < 1950 || $data['tahun_lulus'] > (int)date('Y'))) {
-                $errors['tahun_lulus'] = 'Tahun lulus tidak valid.';
             }
             if ($data['jurusan_id'] !== null && !DB::val('SELECT 1 FROM jurusan WHERE id = ?', [$data['jurusan_id']])) {
                 $data['jurusan_id'] = null;
@@ -240,6 +214,38 @@ final class PegawaiController
             'errors'  => $errors,
             'jurusan' => DB::all('SELECT id, kode, nama FROM jurusan ORDER BY kode'),
         ]);
+    }
+
+    /**
+     * Aturan isian data pegawai yang dipakai bersama oleh formulir dan impor.
+     * @return array<string,string> pesan kesalahan per kolom
+     */
+    public static function validasi(array $data, int $id = 0): array
+    {
+        $errors = [];
+        if (trim((string)($data['nama'] ?? '')) === '') {
+            $errors['nama'] = 'Nama wajib diisi.';
+        }
+        foreach (['nip' => [18, 'NIP'], 'nuptk' => [16, 'NUPTK'], 'nik' => [16, 'NIK']] as $k => [$len, $lbl]) {
+            if (($data[$k] ?? null) === null) {
+                continue;
+            }
+            if (strlen($data[$k]) !== $len) {
+                $errors[$k] = "$lbl harus $len digit angka.";
+            } elseif (DB::val("SELECT 1 FROM pegawai WHERE $k = ? AND id <> ?", [$data[$k], $id])) {
+                $errors[$k] = "$lbl sudah dipakai oleh data lain.";
+            }
+        }
+        if (($data['tanggal_lahir'] ?? null) !== null && $data['tanggal_lahir'] > date('Y-m-d')) {
+            $errors['tanggal_lahir'] = 'Tanggal lahir tidak boleh di masa depan.';
+        }
+        if (($data['email'] ?? null) !== null && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Format email tidak valid.';
+        }
+        if (($data['tahun_lulus'] ?? null) !== null && ($data['tahun_lulus'] < 1950 || $data['tahun_lulus'] > (int)date('Y'))) {
+            $errors['tahun_lulus'] = 'Tahun lulus tidak valid.';
+        }
+        return $errors;
     }
 
     public static function hapus(): void
