@@ -74,7 +74,7 @@ $label = $tabs[$tab]['label'];
                             <?php if ($tab !== 'kategori'): ?><th>Kode</th><?php endif; ?>
                             <th>Nama</th>
                             <?php if ($tab === 'lokasi'): ?><th>Penanggung Jawab</th><?php endif; ?>
-                            <?php if ($tab === 'jurusan'): ?><th class="num">Pengguna</th><th class="num">Pengajuan</th>
+                            <?php if ($tab === 'jurusan'): ?><th class="num">Pengguna</th><th class="num">Guru/Karyawan</th><th class="num">Inventaris</th><th class="num">Pengajuan</th>
                             <?php else: ?><th class="num">Inventaris</th><?php endif; ?>
                             <th></th>
                         </tr>
@@ -85,7 +85,7 @@ $label = $tabs[$tab]['label'];
                                 <?php if ($tab !== 'kategori'): ?><td class="text-nowrap"><?= e($r['kode'] ?: '-') ?></td><?php endif; ?>
                                 <td><?= e($r['nama']) ?><?php if (!empty($r['keterangan'])): ?><div class="small text-muted"><?= e($r['keterangan']) ?></div><?php endif; ?></td>
                                 <?php if ($tab === 'lokasi'): ?><td><?= e($r['penanggung_jawab'] ?: '-') ?></td><?php endif; ?>
-                                <?php if ($tab === 'jurusan'): ?><td class="num"><?= (int)$r['pengguna'] ?></td><?php endif; ?>
+                                <?php if ($tab === 'jurusan'): ?><td class="num"><?= (int)$r['pengguna'] ?></td><td class="num"><?= (int)$r['pegawai'] ?></td><td class="num"><?= (int)$r['inventaris'] ?></td><?php endif; ?>
                                 <td class="num"><?= (int)$r['dipakai'] ?></td>
                                 <td class="text-end text-nowrap">
                                     <a class="btn btn-sm btn-light" href="<?= e(url('master', ['tab' => $tab, 'id' => $r['id']])) ?>" aria-label="Ubah <?= e($r['nama']) ?>"><i class="bi bi-pencil"></i></a>

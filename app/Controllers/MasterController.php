@@ -26,6 +26,8 @@ final class MasterController
             'kategori' => DB::all('SELECT k.*, (SELECT COUNT(*) FROM inventaris i WHERE i.kategori_id = k.id) AS dipakai FROM kategori k ORDER BY k.nama'),
             'lokasi'   => DB::all('SELECT l.*, (SELECT COUNT(*) FROM inventaris i WHERE i.lokasi_id = l.id) AS dipakai FROM lokasi l ORDER BY l.nama'),
             'jurusan'  => DB::all('SELECT j.*, (SELECT COUNT(*) FROM users u WHERE u.jurusan_id = j.id) AS pengguna,
+                                          (SELECT COUNT(*) FROM pegawai g WHERE g.jurusan_id = j.id) AS pegawai,
+                                          (SELECT COUNT(*) FROM inventaris i WHERE i.jurusan_id = j.id) AS inventaris,
                                           (SELECT COUNT(*) FROM pengajuan p WHERE p.jurusan_id = j.id) AS dipakai FROM jurusan j ORDER BY j.kode'),
         };
         $edit = null;
@@ -83,10 +85,13 @@ final class MasterController
             redirect('master', ['tab' => $tab]);
         }
         if ($tab === 'jurusan') {
-            $dipakai = (int)DB::val('SELECT COUNT(*) FROM pengajuan WHERE jurusan_id = ?', [$id])
-                + (int)DB::val('SELECT COUNT(*) FROM users WHERE jurusan_id = ?', [$id]);
+            // Jangan sampai inventaris/guru jurusan ini diam-diam berubah menjadi "Umum"/tanpa jurusan.
+            $dipakai = 0;
+            foreach (['pengajuan', 'users', 'pegawai', 'inventaris'] as $t) {
+                $dipakai += (int)DB::val("SELECT COUNT(*) FROM $t WHERE jurusan_id = ?", [$id]);
+            }
             if ($dipakai > 0) {
-                flash('danger', 'Jurusan "' . $row['nama'] . '" tidak dapat dihapus karena masih dipakai oleh pengguna atau pengajuan.');
+                flash('danger', 'Jurusan "' . $row['nama'] . '" tidak dapat dihapus karena masih dipakai oleh pengguna, guru/karyawan, inventaris, atau pengajuan.');
                 redirect('master', ['tab' => $tab]);
             }
         }

@@ -40,10 +40,7 @@ final class DataSayaController
                 DB::tx(static function () use ($id, $row, $baru) {
                     DB::update('pegawai', $baru, 'id = ?', [$id]);
                     PegawaiLog::catat($id, $row, $baru, 'mandiri');
-                    // Samakan nama bergelar, email, dan telepon di akun pengguna.
-                    $p = array_merge($row, $baru);
-                    DB::update('users', ['nama' => mb_substr(nama_gelar($p), 0, 150), 'email' => $p['email'], 'telepon' => $p['telepon'],
-                        'updated_at' => now()], 'id = ?', [uid()]);
+                    PegawaiController::samakanAkun(array_merge($row, $baru));
                 });
                 PegawaiController::hapusFotoLama($baru, $row);
                 flash('success', 'Data pribadi Anda berhasil diperbarui.');

@@ -15,12 +15,12 @@ final class AuthController
             $lock = (int)($_SESSION['login_lock'] ?? 0);
             if ($lock > time()) {
                 $error = 'Terlalu banyak percobaan gagal. Coba lagi dalam ' . ($lock - time()) . ' detik.';
-            } elseif (Auth::attempt($username, (string)($_POST['password'] ?? ''))) {
+            } elseif (Auth::attempt($username, input_raw('password'))) {
                 unset($_SESSION['login_fail'], $_SESSION['login_lock']);
                 flash('success', 'Selamat datang, ' . rtrim(user()['nama'], '.') . '.');
                 $intended = (string)($_SESSION['intended'] ?? '');
                 unset($_SESSION['intended']);
-                if (preg_match('/^r=[a-z\/]+(&[A-Za-z0-9_\[\]%=&.+-]*)?$/', $intended) && !str_starts_with($intended, 'r=login')) {
+                if (preg_match('/^r=[a-z\/-]+(&[A-Za-z0-9_\[\]%=&.+-]*)?$/', $intended) && !str_starts_with($intended, 'r=login')) {
                     header('Location: index.php?' . $intended);
                     exit;
                 }
@@ -74,8 +74,8 @@ final class AuthController
                     redirect('profil');
                 }
             } elseif ($aksi === 'password') {
-                $lama = (string)($_POST['password_lama'] ?? '');
-                $baru = (string)($_POST['password_baru'] ?? '');
+                $lama = input_raw('password_lama');
+                $baru = input_raw('password_baru');
                 if (!password_verify($lama, $u['password'])) {
                     $errors['password_lama'] = 'Kata sandi lama tidak sesuai.';
                 }
@@ -83,7 +83,7 @@ final class AuthController
                     $errors['password_baru'] = 'Kata sandi baru minimal 6 karakter.';
                 } elseif ($baru === PASSWORD_AWAL || $baru === $lama) {
                     $errors['password_baru'] = 'Gunakan kata sandi baru yang berbeda dari kata sandi lama.';
-                } elseif ($baru !== (string)($_POST['password_konfirmasi'] ?? '')) {
+                } elseif ($baru !== input_raw('password_konfirmasi')) {
                     $errors['password_konfirmasi'] = 'Konfirmasi kata sandi tidak sama.';
                 }
                 if (!$errors) {

@@ -386,7 +386,8 @@ final class SkController
         if (!$saya) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
-        if ($jenis === 'mengajar' && $saya[0]['jenis'] !== 'guru') {
+        if ($jenis === 'mengajar' && !$row && $saya[0]['jenis'] !== 'guru') {
+            // SK mengajar baru hanya untuk guru; SK lama yang belum diverifikasi tetap bisa diubah/dihapus pemiliknya.
             abort(403, 'SK mengajar hanya untuk guru.');
         }
         if ($row && (int)$row['pegawai_id'] !== (int)$saya[0]['id']) {

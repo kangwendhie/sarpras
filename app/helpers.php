@@ -58,14 +58,22 @@ function is_post(): bool
 function input(string $key, mixed $default = ''): mixed
 {
     $v = $_POST[$key] ?? $default;
-    return is_string($v) ? trim($v) : $v;
+    // Isian berbentuk array (name="x[]") dibaca langsung dari $_POST; di sini diabaikan agar tidak memicu galat.
+    return is_string($v) ? trim($v) : (is_array($v) ? $default : $v);
+}
+
+/** Isian POST apa adanya (tanpa trim, mis. kata sandi); bukan teks -> string kosong. */
+function input_raw(string $key): string
+{
+    $v = $_POST[$key] ?? '';
+    return is_string($v) ? $v : '';
 }
 
 /** Ambil parameter GET (string di-trim). */
 function query(string $key, mixed $default = ''): mixed
 {
     $v = $_GET[$key] ?? $default;
-    return is_string($v) ? trim($v) : $v;
+    return is_string($v) ? trim($v) : (is_array($v) ? $default : $v);
 }
 
 function int_or_null(mixed $v): ?int
@@ -354,6 +362,11 @@ function csv_download(string $filename, array $header, array $rows): never
     foreach ($rows as $row) {
         $row = array_map(static function ($v) {
             $v = (string)($v ?? '');
+            // Deretan angka panjang (NIP/NIK/NUPTK/telepon) atau berawalan 0: tulis sebagai teks agar Excel tidak
+            // mengubahnya menjadi 1,98701E+17 atau membuang angka 0 di depan.
+            if (preg_match('/^\d{11,}$|^0\d+$/', $v)) {
+                return '="' . $v . '"';
+            }
             // Cegah formula injection saat dibuka di spreadsheet.
             return preg_match('/^[=+\-@\t\r]/', $v) && !is_numeric($v) ? "'" . $v : $v;
         }, $row);

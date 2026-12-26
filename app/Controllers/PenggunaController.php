@@ -59,7 +59,7 @@ final class PenggunaController
                 'telepon'    => input('telepon') ?: null,
                 'aktif'      => input('aktif') ? 1 : 0,
             ];
-            $password = (string)($_POST['password'] ?? '');
+            $password = input_raw('password');
             if ($data['nama'] === '') {
                 $errors['nama'] = 'Nama wajib diisi.';
             }

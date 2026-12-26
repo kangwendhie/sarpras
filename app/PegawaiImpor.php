@@ -269,7 +269,8 @@ final class PegawaiImpor
             if ($r === [null] || count($hasil) > self::MAKS_BARIS + 20) {
                 continue;
             }
-            $hasil[$no] = array_map('strval', $r);
+            // ="0812..." (cara ekspor CSV aplikasi ini menjaga angka panjang tetap teks) dibaca sebagai isinya.
+            $hasil[$no] = array_map(static fn($v) => preg_match('/^="(.*)"$/s', (string)$v, $m) ? $m[1] : (string)$v, $r);
         }
         fclose($h);
         return $hasil;
@@ -623,6 +624,7 @@ final class PegawaiImpor
                     $lama = DB::one('SELECT * FROM pegawai WHERE id = ?', [$r['id']]) ?? [];
                     DB::update('pegawai', $r['data'] + ['updated_at' => now()], 'id = ?', [$r['id']]);
                     PegawaiLog::catat((int)$r['id'], $lama, $r['data'], 'impor');
+                    PegawaiController::samakanAkun(array_merge($lama, $r['data']));
                     $n['perbarui']++;
                 }
             }

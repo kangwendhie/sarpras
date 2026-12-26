@@ -149,6 +149,7 @@ final class PegawaiController
                 if ($row) {
                     DB::update('pegawai', $data, 'id = ?', [$id]);
                     PegawaiLog::catat($id, $row, $data, 'form');
+                    self::samakanAkun(array_merge($row, $data));
                     flash('success', 'Data ' . $data['nama'] . ' diperbarui.');
                 } else {
                     $data['created_at'] = now();
@@ -220,6 +221,16 @@ final class PegawaiController
             $data['jurusan_id'] = null;
         }
         return [$data, $errors];
+    }
+
+    /**
+     * Samakan nama bergelar, NIP, email, dan telepon pada akun pengguna yang terhubung ke data guru/karyawan ini
+     * (tanda tangan laporan memakai nama & NIP akun). NIP akun dipertahankan bila NIP pegawai kosong.
+     */
+    public static function samakanAkun(array $p): void
+    {
+        DB::exec('UPDATE users SET nama = ?, nip = COALESCE(?, nip), email = ?, telepon = ?, updated_at = ? WHERE pegawai_id = ?',
+            [mb_substr(nama_gelar($p), 0, 150), $p['nip'] ?? null, $p['email'] ?? null, $p['telepon'] ?? null, now(), (int)$p['id']]);
     }
 
     /** Simpan unggahan pas foto ke $data (atau tandai dihapus). Mengembalikan kesalahan bila ada. */
