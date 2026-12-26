@@ -49,5 +49,20 @@ return [
     'laporan/detail'     => ['LaporanController', 'detail'],
     'laporan/inventaris' => ['LaporanController', 'inventaris'],
 
+    'pegawai'          => ['PegawaiController', 'index'],
+    'pegawai/lihat'    => ['PegawaiController', 'lihat'],
+    'pegawai/form'     => ['PegawaiController', 'form'],
+    'pegawai/hapus'    => ['PegawaiController', 'hapus'],
+    'pegawai/foto'     => ['PegawaiController', 'foto'],
+    'pegawai/cetak'    => ['PegawaiController', 'cetak'],
+    'pegawai/biodata'  => ['PegawaiController', 'biodata'],
+    'sk/pengangkatan'      => ['SkController', 'pengangkatan'],
+    'sk/pengangkatan/form' => ['SkController', 'pengangkatanForm'],
+    'sk/mengajar'          => ['SkController', 'mengajar'],
+    'sk/mengajar/form'     => ['SkController', 'mengajarForm'],
+    'sk/hapus'             => ['SkController', 'hapus'],
+    'sk/berkas'            => ['SkController', 'berkas'],
+    'kepegawaian/laporan'  => ['PegawaiController', 'laporan'],
+
     'pengaturan' => ['PengaturanController', 'index'],
 ];

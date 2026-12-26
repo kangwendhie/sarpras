@@ -73,15 +73,32 @@ Semua laporan dapat difilter (periode, jenis, jurusan, status, rentang tanggal),
 
 Ketua Jurusan hanya melihat laporan jurusannya.
 
+### 5. Kepegawaian (Guru & Karyawan)
+Dikelola **Kepala Tata Usaha** dan **Administrator**; **Kepala Sekolah** dapat melihat dan mencetak.
+- **Data pribadi guru & tenaga kependidikan**: identitas (gelar, NIP, NUPTK, NIK, tempat/tanggal lahir, agama, status kawin),
+  kepegawaian (PNS/PPPK/GTY/GTT/honorer, pangkat/golongan, jabatan, mata pelajaran, jurusan, TMT), pendidikan terakhir,
+  kontak & alamat, serta **pas foto**. Pegawai yang pindah/pensiun cukup ditandai *tidak aktif* agar riwayatnya tetap tersimpan.
+  NIP (18 digit), NUPTK dan NIK (16 digit) diperiksa formatnya dan tidak boleh ganda.
+- **Arsip SK Pengangkatan**: SK CPNS/PNS, PPPK, yayasan, honorer, kenaikan pangkat, mutasi, jabatan — nomor, tanggal, TMT,
+  pejabat penetap, beserta **berkas scan** (PDF/JPG/PNG, maks. 5 MB).
+- **Arsip SK Mengajar** (pembagian tugas mengajar): tahun ajaran, semester, mata pelajaran, kelas, jam per minggu (JJM),
+  tugas tambahan, beserta berkas scan.
+- Berkas dan foto disimpan di `storage/arsip/` dengan nama acak dan hanya bisa dibuka oleh pengguna yang berhak.
+- **Laporan cetak** (menu *Laporan Kepegawaian*), semuanya dengan kop sekolah & tanda tangan, juga ekspor CSV:
+  - Daftar guru & karyawan beserta rekapitulasi (jenis, L/P, status kepegawaian).
+  - Biodata perorangan dengan pas foto, riwayat SK pengangkatan, dan riwayat SK mengajar.
+  - Rekap arsip SK pengangkatan (termasuk penanda SK yang belum ada berkas scan-nya).
+  - Rekap SK pembagian tugas mengajar per tahun ajaran/semester dengan jumlah JJM.
+
 ### Peran pengguna
 
 | Peran | Hak akses |
 |---|---|
-| Administrator | Pengguna, jurusan, pengaturan sekolah, semua data |
-| Kepala Sekolah | Melihat semua pengajuan & laporan |
+| Administrator | Pengguna, jurusan, pengaturan sekolah, kepegawaian, semua data |
+| Kepala Sekolah | Melihat semua pengajuan & laporan, melihat & mencetak data kepegawaian |
 | Wakasek Bidang Sarpras | Verifikasi akhir, periode & cut off, inventaris, data master, realisasi, laporan |
 | Wakil Kepala Sekolah | Membuat pengajuan umum |
-| Kepala Tata Usaha | Membuat pengajuan umum |
+| Kepala Tata Usaha | Membuat pengajuan umum; mengelola data guru & karyawan serta arsip SK |
 | Ketua Jurusan | Verifikasi pengajuan jurusannya, membuat pengajuan, laporan jurusan |
 | Guru | Membuat pengajuan umum; pengajuan jurusan bila terdaftar di jurusan |
 
@@ -117,6 +134,7 @@ Lalu buka http://localhost:8000.
    (isi jurusan untuk guru produktif), KTU, wakasek, kepala sekolah.
 3. **Data Master → Kategori & Lokasi** (sarpras), lalu isi **Data Inventaris**.
 4. **Periode & Cut Off** (sarpras): buka periode pengajuan dan tentukan batas akhirnya.
+5. **Kepegawaian → Guru & Karyawan** (KTU): isi data pegawai, lalu unggah SK pengangkatan dan SK mengajar dari halaman detailnya.
 
 ---
 
@@ -130,12 +148,13 @@ app/
   bootstrap.php        inisialisasi
   routes.php           daftar rute
   PengajuanService.php aturan alur pengajuan, cut off & verifikasi
+  Arsip.php            unggah & pengiriman berkas SK / foto pegawai
   Controllers/         pengendali halaman
   views/               tampilan
 database/
   schema.php           struktur tabel (SQLite & MySQL)
   seed.php             data awal & data contoh
-storage/               database SQLite (jangan dibuka publik)
+storage/               database SQLite & arsip/ (berkas SK, foto) — jangan dibuka publik
 assets/                CSS, JS (qr.js: pembuat QR & PNG), Bootstrap, pustaka QR, unggahan logo
 ```
 
@@ -144,11 +163,22 @@ assets/                CSS, JS (qr.js: pembuat QR & PNG), Bootstrap, pustaka QR,
   semua keluaran di-escape, pembatasan percobaan login.
 - Hak akses diperiksa di server untuk setiap aksi (bukan hanya disembunyikan di tampilan).
 - `.htaccess` menolak akses langsung ke `app/`, `database/`, `storage/`, dan `config.php` (Apache).
-  Pada Nginx, tolak lokasi tersebut di konfigurasi server.
+- **Nginx (mis. aaPanel)** tidak membaca `.htaccess`. Tanpa aturan berikut, database dan arsip SK/foto pegawai di `storage/`
+  bisa diunduh langsung dari internet. Tambahkan pada konfigurasi situs (aaPanel: *Website → situs → Conf*),
+  di dalam blok `server { ... }`, lalu simpan:
+  ```nginx
+  location ~ ^/(app|database|storage)(/|$) { deny all; return 404; }
+  location ~ ^/(config|config\.sample)\.php$ { deny all; return 404; }
+  ```
+  Bila aplikasi dipasang di subfolder (mis. `/sarpras/`), tambahkan nama subfolder di depan, mis. `^/sarpras/(app|database|storage)(/|$)`.
+- Berkas SK dan foto diperiksa isinya (bukan hanya ekstensinya), disimpan dengan nama acak, dan dikirim lewat aplikasi
+  setelah hak akses diperiksa.
 - Hapus/ganti nama `install.php` setelah instalasi bila diinginkan (instalasi ulang sudah dikunci oleh `storage/installed.lock`).
 
 ## Pembaruan aplikasi
 Ganti file aplikasi dengan versi baru (tanpa menimpa `config.php`, `storage/`, dan `assets/uploads/`), lalu buka aplikasi.
+Folder `storage/` (termasuk `storage/arsip/`) harus dapat ditulisi oleh PHP; untuk unggah SK, `upload_max_filesize` dan
+`post_max_size` PHP minimal 6M.
 Bila versi baru menambah tabel, database diperbarui otomatis saat aplikasi pertama kali dibuka; data lama tetap utuh.
 Jangan menjalankan `install.php` lagi.
 
@@ -158,4 +188,5 @@ masih berisi data contoh (atau mengulang dari awal), **semua data akan terhapus*
 1. Hapus `storage/installed.lock`.
 2. Hapus database: file `storage/sarpras.sqlite` (beserta `sarpras.sqlite-wal` / `-shm` bila ada), atau untuk MySQL
    hapus semua tabel di database aplikasi (aaPanel: *Databases → phpMyAdmin*), atau hapus lalu buat ulang databasenya.
+   Hapus juga folder `storage/arsip/` (berkas SK & foto pegawai).
 3. Buka `install.php` di browser, buat kata sandi admin, lalu isi Pengaturan Sekolah.

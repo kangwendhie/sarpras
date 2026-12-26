@@ -72,4 +72,44 @@ const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Jul
     'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 /** Versi struktur database; dinaikkan bila ada tabel/kolom baru (lihat database/migrate.php). */
-const DB_VERSI = 2;
+const DB_VERSI = 3;
+
+/* ---------- Kepegawaian ---------- */
+
+/** Peran yang mengelola data guru & karyawan, dan yang boleh melihatnya. */
+const ROLES_KEPEGAWAIAN_KELOLA = ['admin', 'kepala_tu'];
+const ROLES_KEPEGAWAIAN_LIHAT = ['admin', 'kepala_tu', 'kepsek'];
+
+const JENIS_PEGAWAI = [
+    'guru'     => 'Guru',
+    'karyawan' => 'Tenaga Kependidikan / Karyawan',
+];
+
+const STATUS_PEGAWAI = [
+    'pns'     => 'PNS',
+    'pppk'    => 'PPPK',
+    'gty'     => 'GTY / PTY (Tetap Yayasan)',
+    'gtt'     => 'GTT / PTT (Tidak Tetap)',
+    'honorer' => 'Honorer',
+];
+
+const AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+
+const STATUS_KAWIN = ['Belum kawin', 'Kawin', 'Cerai hidup', 'Cerai mati'];
+
+const PENDIDIKAN = ['SD', 'SMP', 'SMA/SMK', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3'];
+
+const JENIS_SK_PENGANGKATAN = [
+    'cpns'      => 'CPNS',
+    'pns'       => 'PNS',
+    'pppk'      => 'PPPK',
+    'yayasan'   => 'Pengangkatan Tetap Yayasan (GTY/PTY)',
+    'honorer'   => 'Honorer / GTT / PTT',
+    'pangkat'   => 'Kenaikan Pangkat / Golongan',
+    'mutasi'    => 'Mutasi / Penempatan',
+    'jabatan'   => 'Pengangkatan Jabatan',
+    'lainnya'   => 'Lainnya',
+];
+
+const SEMESTER = ['ganjil' => 'Ganjil', 'genap' => 'Genap'];
+

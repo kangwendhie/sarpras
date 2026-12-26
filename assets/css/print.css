@@ -73,3 +73,13 @@ body.label-page .paper { padding: 1cm; }
     body.label-page .paper { padding: 0; }
     .label-item { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Kepegawaian ---------- */
+.biodata { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: .5rem; }
+.biodata-info { flex: 1; }
+.biodata-foto { order: 2; flex-shrink: 0; }
+.biodata-foto img, .foto-3x4 { width: 3cm; height: 4cm; object-fit: cover; border: 1px solid #000; display: block; }
+.foto-3x4 { display: grid; place-items: center; text-align: center; font-size: 10px; color: #666; }
+td.biodata-sub { font-weight: 700; padding-top: 6px !important; }
+td.biodata-k { width: 45mm; padding-left: 10px !important; }
+table.tbl.rekap-kecil { width: auto; min-width: 45%; }

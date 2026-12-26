@@ -1,0 +1,174 @@
+<?php
+/** @var array $p @var array $skp @var array $skm @var bool $kelola */
+$d = static fn($v) => ($v === null || $v === '') ? '<span class="text-muted">-</span>' : e($v);
+$berkasLink = static function (string $jenis, array $s): string {
+    if (!$s['berkas']) {
+        return '<span class="badge text-bg-light border text-muted">Belum ada berkas</span>';
+    }
+    return '<a class="btn btn-sm btn-outline-primary" target="_blank" href="' . e(url('sk/berkas', ['jenis' => $jenis, 'id' => $s['id']])) . '">'
+        . '<i class="bi bi-file-earmark-' . (str_ends_with($s['berkas'], '.pdf') ? 'pdf' : 'image') . '"></i> Lihat</a>';
+};
+$hapusForm = static function (string $jenis, array $s): string {
+    return '<form method="post" action="' . e(url('sk/hapus')) . '" class="d-inline" data-confirm="Hapus ' . ($jenis === 'mengajar' ? 'SK mengajar' : 'SK pengangkatan')
+        . ' nomor ' . e($s['nomor_sk']) . ' beserta berkasnya?">' . csrf_field()
+        . '<input type="hidden" name="jenis" value="' . $jenis . '"><input type="hidden" name="id" value="' . (int)$s['id'] . '">'
+        . '<input type="hidden" name="kembali" value="pegawai">'
+        . '<button class="btn btn-sm btn-light text-danger" aria-label="Hapus SK ' . e($s['nomor_sk']) . '"><i class="bi bi-trash"></i></button></form>';
+};
+$umur = $p['tanggal_lahir'] ? (new DateTime($p['tanggal_lahir']))->diff(new DateTime())->y : null;
+$masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTime()) : null;
+?>
+<div class="page-header">
+    <div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
+            <li class="breadcrumb-item"><a href="<?= e(url('pegawai')) ?>">Guru &amp; Karyawan</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><?= e($p['nama']) ?></li>
+        </ol></nav>
+        <h1><?= e(nama_gelar($p)) ?></h1>
+        <p class="subtitle">
+            <?= e(JENIS_PEGAWAI[$p['jenis']] ?? $p['jenis']) ?> · <?= e(STATUS_PEGAWAI[$p['status_kepegawaian']] ?? '') ?>
+            <?php if (!$p['aktif']): ?><span class="badge text-bg-secondary ms-1">Tidak aktif</span><?php endif; ?>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" target="_blank" href="<?= e(url('pegawai/biodata', ['id' => $p['id']])) ?>"><i class="bi bi-printer"></i> Cetak Biodata</a>
+        <?php if ($kelola): ?>
+            <a class="btn btn-primary" href="<?= e(url('pegawai/form', ['id' => $p['id']])) ?>"><i class="bi bi-pencil"></i> Ubah</a>
+            <form method="post" action="<?= e(url('pegawai/hapus')) ?>" data-confirm="Hapus data <?= e(nama_gelar($p)) ?> beserta seluruh arsip SK dan berkasnya? Data yang dihapus tidak dapat dikembalikan. Untuk pegawai yang pindah/pensiun, cukup tandai tidak aktif.">
+                <?= csrf_field() ?>
+                <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
+                <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button>
+            </form>
+        <?php endif; ?>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <?php if ($p['foto']): ?>
+                    <img class="foto-pegawai mb-3" src="<?= e(url('pegawai/foto', ['id' => $p['id']])) ?>" alt="Foto <?= e($p['nama']) ?>">
+                <?php else: ?>
+                    <div class="foto-pegawai foto-kosong mb-3 mx-auto" aria-hidden="true"><i class="bi bi-person"></i></div>
+                <?php endif; ?>
+                <div class="fw-semibold"><?= e(nama_gelar($p)) ?></div>
+                <div class="small text-muted mb-3"><?= $p['nip'] ? 'NIP ' . e($p['nip']) : 'NIP -' ?></div>
+                <dl class="dl-grid text-start small mb-0">
+                    <dt>Jabatan</dt><dd><?= $d($p['jabatan']) ?></dd>
+                    <?php if ($p['jenis'] === 'guru'): ?><dt>Mapel</dt><dd><?= $d($p['mapel']) ?></dd><?php endif; ?>
+                    <dt>Jurusan</dt><dd><?= $d($p['jurusan_nama']) ?></dd>
+                    <dt>TMT</dt><dd><?= $p['tmt_kerja'] ? e(tgl($p['tmt_kerja'])) . '<div class="text-muted">masa kerja ' . $masaKerja->y . ' th ' . $masaKerja->m . ' bln</div>' : $d(null) ?></dd>
+                    <dt>Telepon</dt><dd><?= $d($p['telepon']) ?></dd>
+                    <dt>Email</dt><dd class="text-break"><?= $d($p['email']) ?></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">Data Pribadi</div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h2 class="form-section mt-0">Identitas</h2>
+                        <dl class="dl-grid mb-0">
+                            <dt>NIK</dt><dd><?= $d($p['nik']) ?></dd>
+                            <dt>NUPTK</dt><dd><?= $d($p['nuptk']) ?></dd>
+                            <dt>Jenis kelamin</dt><dd><?= $p['jenis_kelamin'] === 'P' ? 'Perempuan' : 'Laki-laki' ?></dd>
+                            <dt>Tempat, tgl lahir</dt><dd><?= e(trim(($p['tempat_lahir'] ?? '') . ($p['tanggal_lahir'] ? ', ' . tgl($p['tanggal_lahir']) : ''), ', ') ?: '-') ?><?= $umur !== null ? ' <span class="text-muted text-nowrap">(' . $umur . ' th)</span>' : '' ?></dd>
+                            <dt>Agama</dt><dd><?= $d($p['agama']) ?></dd>
+                            <dt>Status kawin</dt><dd><?= $d($p['status_kawin']) ?></dd>
+                            <dt>Alamat</dt><dd><?= $p['alamat'] ? nl2br(e($p['alamat'])) : $d(null) ?></dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <h2 class="form-section mt-0">Kepegawaian &amp; Pendidikan</h2>
+                        <dl class="dl-grid mb-0">
+                            <dt>Status</dt><dd><?= e(STATUS_PEGAWAI[$p['status_kepegawaian']] ?? '-') ?></dd>
+                            <dt>Pangkat / gol.</dt><dd><?= $d($p['pangkat_golongan']) ?></dd>
+                            <dt>Pendidikan</dt><dd><?= $d(trim(($p['pendidikan'] ?? '') . ' ' . ($p['prodi'] ?? ''))) ?></dd>
+                            <dt>Perguruan tinggi</dt><dd><?= $d($p['perguruan_tinggi']) ?><?= $p['tahun_lulus'] ? ' <span class="text-muted">(' . (int)$p['tahun_lulus'] . ')</span>' : '' ?></dd>
+                            <dt>Keterangan</dt><dd><?= $p['keterangan'] ? nl2br(e($p['keterangan'])) : $d(null) ?></dd>
+                            <dt>Diperbarui</dt><dd><?= e(tgl($p['updated_at'], true)) ?></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4" id="sk-pengangkatan">
+    <div class="card-header d-flex align-items-center">
+        <span><i class="bi bi-file-earmark-text me-1"></i> Arsip SK Pengangkatan <span class="badge text-bg-light border ms-1"><?= count($skp) ?></span></span>
+        <?php if ($kelola): ?>
+            <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('sk/pengangkatan/form', ['pegawai_id' => $p['id'], 'kembali' => 'pegawai'])) ?>"><i class="bi bi-plus-lg"></i> Tambah SK</a>
+        <?php endif; ?>
+    </div>
+    <?php if (!$skp): ?>
+        <div class="card-body text-muted small">Belum ada SK pengangkatan yang diarsipkan.</div>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Jenis SK</th><th>Nomor SK</th><th>Tanggal SK</th><th>TMT</th><th>Pejabat penetap</th><th>Berkas</th><?php if ($kelola): ?><th></th><?php endif; ?></tr></thead>
+                <tbody>
+                <?php foreach ($skp as $s): ?>
+                    <tr>
+                        <td><?= e(JENIS_SK_PENGANGKATAN[$s['jenis_sk']] ?? $s['jenis_sk']) ?><?= $s['pangkat_golongan'] ? '<div class="small text-muted">' . e($s['pangkat_golongan']) . '</div>' : '' ?></td>
+                        <td class="text-break"><?= e($s['nomor_sk']) ?></td>
+                        <td class="text-nowrap"><?= e(tgl($s['tanggal_sk'])) ?></td>
+                        <td class="text-nowrap"><?= e(tgl($s['tmt'])) ?></td>
+                        <td><?= $d($s['pejabat']) ?></td>
+                        <td><?= $berkasLink('pengangkatan', $s) ?></td>
+                        <?php if ($kelola): ?>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-light" href="<?= e(url('sk/pengangkatan/form', ['id' => $s['id'], 'kembali' => 'pegawai'])) ?>" aria-label="Ubah SK <?= e($s['nomor_sk']) ?>"><i class="bi bi-pencil"></i></a>
+                                <?= $hapusForm('pengangkatan', $s) ?>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</div>
+
+<?php if ($p['jenis'] === 'guru' || $skm): ?>
+<div class="card" id="sk-mengajar">
+    <div class="card-header d-flex align-items-center">
+        <span><i class="bi bi-journal-bookmark me-1"></i> Arsip SK Mengajar <span class="badge text-bg-light border ms-1"><?= count($skm) ?></span></span>
+        <?php if ($kelola && $p['jenis'] === 'guru'): ?>
+            <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('sk/mengajar/form', ['pegawai_id' => $p['id'], 'kembali' => 'pegawai'])) ?>"><i class="bi bi-plus-lg"></i> Tambah SK</a>
+        <?php endif; ?>
+    </div>
+    <?php if (!$skm): ?>
+        <div class="card-body text-muted small">Belum ada SK mengajar (pembagian tugas mengajar) yang diarsipkan.</div>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Tahun ajaran</th><th>Mata pelajaran / kelas</th><th class="num">Jam/minggu</th><th>Tugas tambahan</th><th>Nomor SK</th><th>Berkas</th><?php if ($kelola): ?><th></th><?php endif; ?></tr></thead>
+                <tbody>
+                <?php foreach ($skm as $s): ?>
+                    <tr>
+                        <td class="text-nowrap"><?= e($s['tahun_ajaran']) ?><div class="small text-muted">Semester <?= e(SEMESTER[$s['semester']] ?? $s['semester']) ?></div></td>
+                        <td><?= e($s['mapel']) ?><?= $s['kelas'] ? '<div class="small text-muted">' . e($s['kelas']) . '</div>' : '' ?></td>
+                        <td class="num"><?= (int)$s['jjm'] ?></td>
+                        <td><?= $d($s['tugas_tambahan']) ?></td>
+                        <td class="text-break"><?= e($s['nomor_sk']) ?><?= $s['tanggal_sk'] ? '<div class="small text-muted">' . e(tgl($s['tanggal_sk'])) . '</div>' : '' ?></td>
+                        <td><?= $berkasLink('mengajar', $s) ?></td>
+                        <?php if ($kelola): ?>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-light" href="<?= e(url('sk/mengajar/form', ['id' => $s['id'], 'kembali' => 'pegawai'])) ?>" aria-label="Ubah SK <?= e($s['nomor_sk']) ?>"><i class="bi bi-pencil"></i></a>
+                                <?= $hapusForm('mengajar', $s) ?>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</div>
+<?php endif; ?>

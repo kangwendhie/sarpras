@@ -138,4 +138,32 @@
         };
         form.addEventListener('input', sync);
     });
+    // Unggah berkas: tolak berkas yang melebihi batas ukuran sebelum dikirim ke server.
+    document.querySelectorAll('input[type=file][data-max-mb]').forEach((inp) => {
+        const maks = parseFloat(inp.dataset.maxMb) || 0;
+        let pesan = null;
+        inp.addEventListener('change', () => {
+            const f = inp.files && inp.files[0];
+            const besar = f && maks && f.size > maks * 1024 * 1024;
+            inp.setCustomValidity(besar ? 'Ukuran berkas maksimal ' + maks + ' MB.' : '');
+            inp.classList.toggle('is-invalid', !!besar);
+            if (besar && !pesan) {
+                pesan = document.createElement('div');
+                pesan.className = 'invalid-feedback d-block';
+                pesan.setAttribute('role', 'alert');
+                inp.insertAdjacentElement('afterend', pesan);
+            }
+            if (pesan) {
+                pesan.textContent = besar ? 'Berkas "' + f.name + '" berukuran ' + (f.size / 1048576).toFixed(1) + ' MB; maksimal ' + maks + ' MB.' : '';
+            }
+        });
+        inp.form?.addEventListener('submit', (ev) => {
+            if (!inp.checkValidity()) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                inp.focus();
+            }
+        }, true);
+    });
+
 })();

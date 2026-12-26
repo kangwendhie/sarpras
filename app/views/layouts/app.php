@@ -40,6 +40,13 @@ if (has_role('admin')) {
     $menu[] = ['Pengguna', 'pengguna', 'people'];
     $menu[] = ['Pengaturan Sekolah', 'pengaturan', 'gear'];
 }
+if (has_role(...ROLES_KEPEGAWAIAN_LIHAT)) {
+    $menu[] = ['Kepegawaian', null, null];
+    $menu[] = ['Guru & Karyawan', 'pegawai', 'person-vcard'];
+    $menu[] = ['SK Pengangkatan', 'sk/pengangkatan', 'file-earmark-text'];
+    $menu[] = ['SK Mengajar', 'sk/mengajar', 'journal-bookmark'];
+    $menu[] = ['Laporan Kepegawaian', 'kepegawaian/laporan', 'printer'];
+}
 $logo = setting('logo');
 ?>
 <!doctype html>

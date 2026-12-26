@@ -191,3 +191,13 @@ a.stat-card:hover { box-shadow: 0 4px 14px rgba(16, 40, 60, .1); }
 .riwayat-kondisi li { padding: .5rem 0; border-bottom: 1px solid #eef1f4; }
 .riwayat-kondisi li:first-child { padding-top: 0; }
 .riwayat-kondisi li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* Kepegawaian */
+.form-section { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #6c7a89;
+    margin: 1.75rem 0 .75rem; padding-bottom: .35rem; border-bottom: 1px solid #e6eaee; }
+.card-body > .form-section:first-child { margin-top: 0; }
+.avatar-foto { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.avatar-inisial { display: inline-grid; place-items: center; background: #e2eff7; color: var(--brand); font-weight: 700; }
+.foto-pegawai { width: 132px; height: 176px; object-fit: cover; border-radius: .5rem; border: 1px solid #dfe4e9; background: #f4f6f8; }
+.foto-pegawai.foto-kecil { width: 64px; height: 85px; }
+.foto-kosong { display: grid; place-items: center; font-size: 3.5rem; color: #b6c0ca; }

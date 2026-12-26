@@ -393,3 +393,49 @@ function is_installed(): bool
 {
     return is_file(BASE_PATH . '/storage/installed.lock');
 }
+
+/* ---------- Kepegawaian ---------- */
+
+/** Nama lengkap dengan gelar, mis. "Dra. Siti Aminah, M.Pd." */
+function nama_gelar(array $p): string
+{
+    $nama = trim(($p['gelar_depan'] ?? '') . ' ' . ($p['nama'] ?? ''));
+    $belakang = trim((string)($p['gelar_belakang'] ?? ''));
+    return $belakang !== '' ? $nama . ', ' . $belakang : $nama;
+}
+
+/** Validasi isian tanggal (YYYY-MM-DD). Mengembalikan tanggal atau null bila kosong/tidak valid. */
+function tanggal_db(mixed $v): ?string
+{
+    $v = trim((string)$v);
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $v, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+        return null;
+    }
+    return $v;
+}
+
+/** Tahun ajaran berjalan, mis. "2026/2027" (tahun ajaran baru dimulai Juli). */
+function tahun_ajaran_sekarang(): string
+{
+    $y = (int)date('Y');
+    return (int)date('n') >= 7 ? $y . '/' . ($y + 1) : ($y - 1) . '/' . $y;
+}
+
+function semester_sekarang(): string
+{
+    return (int)date('n') >= 7 ? 'ganjil' : 'genap';
+}
+
+/** Daftar pilihan tahun ajaran: 5 tahun ke belakang s.d. 1 tahun ke depan, ditambah yang sudah ada di data. */
+function pilihan_tahun_ajaran(array $tambahan = []): array
+{
+    $awal = (int)substr(tahun_ajaran_sekarang(), 0, 4);
+    $out = [];
+    for ($y = $awal + 1; $y >= $awal - 5; $y--) {
+        $out[] = $y . '/' . ($y + 1);
+    }
+    $out = array_unique(array_merge($out, array_filter($tambahan)));
+    rsort($out);
+    return array_values($out);
+}
+

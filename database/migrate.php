@@ -42,6 +42,86 @@ function migrate_db(): void
         }
     }
 
+    if ($versi < 3) {
+        // v3: kepegawaian (data guru & karyawan, arsip SK pengangkatan & SK mengajar).
+        $pdo->exec("CREATE TABLE IF NOT EXISTS pegawai (
+            id $pk,
+            jenis VARCHAR(20) NOT NULL DEFAULT 'guru',
+            nama VARCHAR(150) NOT NULL,
+            gelar_depan VARCHAR(30) NULL,
+            gelar_belakang VARCHAR(60) NULL,
+            nip VARCHAR(30) NULL,
+            nuptk VARCHAR(30) NULL,
+            nik VARCHAR(20) NULL,
+            jenis_kelamin CHAR(1) NOT NULL DEFAULT 'L',
+            tempat_lahir VARCHAR(100) NULL,
+            tanggal_lahir DATE NULL,
+            agama VARCHAR(20) NULL,
+            status_kawin VARCHAR(20) NULL,
+            alamat TEXT NULL,
+            telepon VARCHAR(30) NULL,
+            email VARCHAR(150) NULL,
+            pendidikan VARCHAR(10) NULL,
+            prodi VARCHAR(150) NULL,
+            perguruan_tinggi VARCHAR(150) NULL,
+            tahun_lulus INT NULL,
+            status_kepegawaian VARCHAR(20) NOT NULL DEFAULT 'honorer',
+            pangkat_golongan VARCHAR(60) NULL,
+            jabatan VARCHAR(100) NULL,
+            mapel VARCHAR(150) NULL,
+            jurusan_id $fk NULL,
+            tmt_kerja DATE NULL,
+            aktif INT NOT NULL DEFAULT 1,
+            foto VARCHAR(255) NULL,
+            keterangan TEXT NULL,
+            created_at DATETIME NULL,
+            updated_at DATETIME NULL,
+            FOREIGN KEY (jurusan_id) REFERENCES jurusan(id) ON DELETE SET NULL
+        )$end");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS sk_pengangkatan (
+            id $pk,
+            pegawai_id $fk NOT NULL,
+            jenis_sk VARCHAR(20) NOT NULL,
+            nomor_sk VARCHAR(100) NOT NULL,
+            tanggal_sk DATE NULL,
+            tmt DATE NULL,
+            pejabat VARCHAR(150) NULL,
+            pangkat_golongan VARCHAR(60) NULL,
+            jabatan VARCHAR(100) NULL,
+            keterangan TEXT NULL,
+            berkas VARCHAR(255) NULL,
+            berkas_nama VARCHAR(255) NULL,
+            created_at DATETIME NULL,
+            updated_at DATETIME NULL,
+            " . ($my ? 'INDEX idx_skp_pegawai (pegawai_id),' : '') . "
+            FOREIGN KEY (pegawai_id) REFERENCES pegawai(id) ON DELETE CASCADE
+        )$end");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS sk_mengajar (
+            id $pk,
+            pegawai_id $fk NOT NULL,
+            tahun_ajaran VARCHAR(9) NOT NULL,
+            semester VARCHAR(10) NOT NULL,
+            nomor_sk VARCHAR(100) NOT NULL,
+            tanggal_sk DATE NULL,
+            mapel VARCHAR(255) NOT NULL,
+            kelas VARCHAR(255) NULL,
+            jjm INT NOT NULL DEFAULT 0,
+            tugas_tambahan VARCHAR(150) NULL,
+            keterangan TEXT NULL,
+            berkas VARCHAR(255) NULL,
+            berkas_nama VARCHAR(255) NULL,
+            created_at DATETIME NULL,
+            updated_at DATETIME NULL,
+            " . ($my ? 'INDEX idx_skm_pegawai (pegawai_id), INDEX idx_skm_ta (tahun_ajaran, semester),' : '') . "
+            FOREIGN KEY (pegawai_id) REFERENCES pegawai(id) ON DELETE CASCADE
+        )$end");
+        if (!$my) {
+            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_skp_pegawai ON sk_pengangkatan(pegawai_id)');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_skm_pegawai ON sk_mengajar(pegawai_id)');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_skm_ta ON sk_mengajar(tahun_ajaran, semester)');
+        }
+    }
+
     if (DB::val("SELECT 1 FROM pengaturan WHERE kunci = 'db_versi'")) {
         DB::update('pengaturan', ['nilai' => (string)DB_VERSI], 'kunci = ?', ['db_versi']);
     } else {
