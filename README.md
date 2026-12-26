@@ -98,7 +98,12 @@ Dikelola **Kepala Tata Usaha** dan **Administrator**; **Kepala Sekolah** dapat m
 - **Data Pribadi Saya** (guru & karyawan yang akunnya terhubung ke data kepegawaian): melihat data, arsip SK, dan mencetak
   biodata sendiri, serta **memperbarui data pribadi** (gelar, NIK, tempat/tanggal lahir, agama, status perkawinan, pendidikan,
   telepon, email, alamat, pas foto). Nama, NIP, NUPTK, jenis, dan data kepegawaian terkunci; tetap dikelola Kepala TU.
-  Dasbor mengingatkan bila data penting belum diisi. Setiap perubahan (oleh pegawai sendiri, formulir KTU, atau impor)
+  Dasbor mengingatkan bila data penting belum diisi.
+- **SK mandiri**: guru/karyawan dapat menambahkan SK pengangkatan (dan SK mengajar khusus guru) miliknya sendiri dari
+  *Data Pribadi Saya*, wajib disertai scan SK. SK tersebut berstatus *Menunggu verifikasi*; Kepala TU memeriksanya
+  (isian di samping pratinjau scan) lalu **memverifikasi** atau **mengembalikan untuk diperbaiki** dengan catatan.
+  Selama belum diverifikasi, pemilik masih bisa mengubah/menghapus SK-nya; setelah terverifikasi hanya Kepala TU yang dapat
+  mengubah. Jumlah SK yang menunggu tampil di menu dan dasbor KTU; daftar SK, rekap cetak, dan CSV memuat status. Setiap perubahan (oleh pegawai sendiri, formulir KTU, atau impor)
   tercatat di **Riwayat Perubahan Data** pada halaman detail, dan daftar Guru & Karyawan menampilkan siapa saja yang baru
   memperbarui datanya sendiri agar mudah diperiksa.
 - Berkas dan foto disimpan di `storage/arsip/` dengan nama acak dan hanya bisa dibuka oleh pengguna yang berhak.

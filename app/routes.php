@@ -67,6 +67,7 @@ return [
     'sk/mengajar'          => ['SkController', 'mengajar'],
     'sk/mengajar/form'     => ['SkController', 'mengajarForm'],
     'sk/hapus'             => ['SkController', 'hapus'],
+    'sk/periksa'           => ['SkController', 'periksa'],
     'sk/berkas'            => ['SkController', 'berkas'],
     'kepegawaian/laporan'  => ['PegawaiController', 'laporan'],
     'data-saya'            => ['DataSayaController', 'index'],

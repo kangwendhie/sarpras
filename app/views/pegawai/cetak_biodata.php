@@ -68,7 +68,7 @@ if ($p['jenis'] !== 'guru') {
         <tr>
             <td class="c"><?= $i + 1 ?></td>
             <td><?= e(JENIS_SK_PENGANGKATAN[$s['jenis_sk']] ?? $s['jenis_sk']) ?></td>
-            <td><?= e($s['nomor_sk']) ?></td>
+            <td><?= e($s['nomor_sk']) ?><?= ($s['status'] ?? 'terverifikasi') !== 'terverifikasi' ? '<br><em>(' . e(STATUS_SK[$s['status']][0]) . ')</em>' : '' ?></td>
             <td class="text-nowrap"><?= e(tgl($s['tanggal_sk'])) ?></td>
             <td class="text-nowrap"><?= e(tgl($s['tmt'])) ?></td>
             <td><?= e($s['pejabat'] ?? '') ?></td>
@@ -93,7 +93,7 @@ if ($p['jenis'] !== 'guru') {
             <td><?= e($s['kelas'] ?? '') ?></td>
             <td class="num"><?= (int)$s['jjm'] ?></td>
             <td><?= e($s['tugas_tambahan'] ?? '') ?></td>
-            <td><?= e($s['nomor_sk']) ?></td>
+            <td><?= e($s['nomor_sk']) ?><?= ($s['status'] ?? 'terverifikasi') !== 'terverifikasi' ? '<br><em>(' . e(STATUS_SK[$s['status']][0]) . ')</em>' : '' ?></td>
         </tr>
     <?php endforeach; ?>
     </tbody>

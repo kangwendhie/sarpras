@@ -16,6 +16,29 @@ $hapusForm = static function (string $jenis, array $s): string {
         . '<input type="hidden" name="kembali" value="pegawai">'
         . '<button class="btn btn-sm btn-light text-danger" aria-label="Hapus SK ' . e($s['nomor_sk']) . '"><i class="bi bi-trash"></i></button></form>';
 };
+// Kolom aksi SK: Kepala TU (periksa/ubah/hapus) atau pemilik SK yang belum diverifikasi (ubah/hapus).
+$aksiSk = static function (string $jenis, array $s) use ($kelola, $mandiri, $hapusForm): string {
+    $h = '';
+    if ($kelola && $s['status'] !== 'terverifikasi') {
+        $h .= '<a class="btn btn-sm btn-warning" href="' . e(url('sk/periksa', ['jenis' => $jenis, 'id' => $s['id'], 'kembali' => 'pegawai'])) . '"><i class="bi bi-clipboard-check"></i> Periksa</a> ';
+    }
+    if ($kelola || ($mandiri && $s['status'] !== 'terverifikasi')) {
+        $h .= '<a class="btn btn-sm btn-light" href="' . e(url('sk/' . $jenis . '/form', ['id' => $s['id'], 'kembali' => 'pegawai'])) . '" aria-label="Ubah SK ' . e($s['nomor_sk']) . '"><i class="bi bi-pencil"></i></a> '
+            . $hapusForm($jenis, $s);
+    }
+    return $h;
+};
+$statusSk = static function (array $s) use ($mandiri): string {
+    $h = '';
+    if ($mandiri || $s['status'] !== 'terverifikasi') {
+        $h .= '<div>' . sk_status_badge($s['status']) . '</div>';
+    }
+    if ($s['status'] === 'perbaikan' && $s['catatan_verifikasi']) {
+        $h .= '<div class="small text-danger"><i class="bi bi-arrow-return-left"></i> ' . e($s['catatan_verifikasi']) . '</div>';
+    }
+    return $h;
+};
+$adaAksi = $kelola || $mandiri;
 $umur = $p['tanggal_lahir'] ? (new DateTime($p['tanggal_lahir']))->diff(new DateTime())->y : null;
 $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTime()) : null;
 ?>
@@ -60,8 +83,8 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
             <a class="alert-link" href="<?= e(url('data-saya/ubah')) ?>">Lengkapi sekarang</a>
         </div>
     <?php endif; ?>
-    <p class="text-muted small">Nama, NIP, NUPTK, status kepegawaian, jabatan, dan arsip SK dikelola Kepala Tata Usaha.
-        Bila ada yang keliru, sampaikan kepada Kepala TU.</p>
+    <p class="text-muted small">Nama, NIP, NUPTK, status kepegawaian, dan jabatan dikelola Kepala Tata Usaha; bila ada yang keliru, sampaikan kepada Kepala TU.
+        SK yang Anda tambahkan sendiri akan diverifikasi Kepala TU terlebih dahulu.</p>
 <?php endif; ?>
 
 <div class="row g-4 mb-4">
@@ -153,6 +176,8 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
         <span><i class="bi bi-file-earmark-text me-1"></i> Arsip SK Pengangkatan <span class="badge text-bg-light border ms-1"><?= count($skp) ?></span></span>
         <?php if ($kelola): ?>
             <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('sk/pengangkatan/form', ['pegawai_id' => $p['id'], 'kembali' => 'pegawai'])) ?>"><i class="bi bi-plus-lg"></i> Tambah SK</a>
+        <?php elseif ($mandiri): ?>
+            <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('sk/pengangkatan/form')) ?>"><i class="bi bi-plus-lg"></i> Tambah SK Saya</a>
         <?php endif; ?>
     </div>
     <?php if (!$skp): ?>
@@ -160,22 +185,17 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
     <?php else: ?>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>Jenis SK</th><th>Nomor SK</th><th>Tanggal SK</th><th>TMT</th><th>Pejabat penetap</th><th>Berkas</th><?php if ($kelola): ?><th></th><?php endif; ?></tr></thead>
+                <thead><tr><th>Jenis SK</th><th>Nomor SK</th><th>Tanggal SK</th><th>TMT</th><th>Pejabat penetap</th><th>Berkas</th><?php if ($adaAksi): ?><th></th><?php endif; ?></tr></thead>
                 <tbody>
                 <?php foreach ($skp as $s): ?>
                     <tr>
                         <td><?= e(JENIS_SK_PENGANGKATAN[$s['jenis_sk']] ?? $s['jenis_sk']) ?><?= $s['pangkat_golongan'] ? '<div class="small text-muted">' . e($s['pangkat_golongan']) . '</div>' : '' ?></td>
-                        <td class="text-break"><?= e($s['nomor_sk']) ?></td>
+                        <td class="text-break"><?= e($s['nomor_sk']) ?><?= $statusSk($s) ?></td>
                         <td class="text-nowrap"><?= e(tgl($s['tanggal_sk'])) ?></td>
                         <td class="text-nowrap"><?= e(tgl($s['tmt'])) ?></td>
                         <td><?= $d($s['pejabat']) ?></td>
                         <td><?= $berkasLink('pengangkatan', $s) ?></td>
-                        <?php if ($kelola): ?>
-                            <td class="text-end text-nowrap">
-                                <a class="btn btn-sm btn-light" href="<?= e(url('sk/pengangkatan/form', ['id' => $s['id'], 'kembali' => 'pegawai'])) ?>" aria-label="Ubah SK <?= e($s['nomor_sk']) ?>"><i class="bi bi-pencil"></i></a>
-                                <?= $hapusForm('pengangkatan', $s) ?>
-                            </td>
-                        <?php endif; ?>
+                        <?php if ($adaAksi): ?><td class="text-end text-nowrap"><?= $aksiSk('pengangkatan', $s) ?></td><?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -190,6 +210,8 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
         <span><i class="bi bi-journal-bookmark me-1"></i> Arsip SK Mengajar <span class="badge text-bg-light border ms-1"><?= count($skm) ?></span></span>
         <?php if ($kelola && $p['jenis'] === 'guru'): ?>
             <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('sk/mengajar/form', ['pegawai_id' => $p['id'], 'kembali' => 'pegawai'])) ?>"><i class="bi bi-plus-lg"></i> Tambah SK</a>
+        <?php elseif ($mandiri && $p['jenis'] === 'guru'): ?>
+            <a class="btn btn-sm btn-primary ms-auto" href="<?= e(url('sk/mengajar/form')) ?>"><i class="bi bi-plus-lg"></i> Tambah SK Saya</a>
         <?php endif; ?>
     </div>
     <?php if (!$skm): ?>
@@ -197,7 +219,7 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
     <?php else: ?>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>Tahun ajaran</th><th>Mata pelajaran / kelas</th><th class="num">Jam/minggu</th><th>Tugas tambahan</th><th>Nomor SK</th><th>Berkas</th><?php if ($kelola): ?><th></th><?php endif; ?></tr></thead>
+                <thead><tr><th>Tahun ajaran</th><th>Mata pelajaran / kelas</th><th class="num">Jam/minggu</th><th>Tugas tambahan</th><th>Nomor SK</th><th>Berkas</th><?php if ($adaAksi): ?><th></th><?php endif; ?></tr></thead>
                 <tbody>
                 <?php foreach ($skm as $s): ?>
                     <tr>
@@ -205,14 +227,9 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
                         <td><?= e($s['mapel']) ?><?= $s['kelas'] ? '<div class="small text-muted">' . e($s['kelas']) . '</div>' : '' ?></td>
                         <td class="num"><?= (int)$s['jjm'] ?></td>
                         <td><?= $d($s['tugas_tambahan']) ?></td>
-                        <td class="text-break"><?= e($s['nomor_sk']) ?><?= $s['tanggal_sk'] ? '<div class="small text-muted">' . e(tgl($s['tanggal_sk'])) . '</div>' : '' ?></td>
+                        <td class="text-break"><?= e($s['nomor_sk']) ?><?= $s['tanggal_sk'] ? '<div class="small text-muted">' . e(tgl($s['tanggal_sk'])) . '</div>' : '' ?><?= $statusSk($s) ?></td>
                         <td><?= $berkasLink('mengajar', $s) ?></td>
-                        <?php if ($kelola): ?>
-                            <td class="text-end text-nowrap">
-                                <a class="btn btn-sm btn-light" href="<?= e(url('sk/mengajar/form', ['id' => $s['id'], 'kembali' => 'pegawai'])) ?>" aria-label="Ubah SK <?= e($s['nomor_sk']) ?>"><i class="bi bi-pencil"></i></a>
-                                <?= $hapusForm('mengajar', $s) ?>
-                            </td>
-                        <?php endif; ?>
+                        <?php if ($adaAksi): ?><td class="text-end text-nowrap"><?= $aksiSk('mengajar', $s) ?></td><?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

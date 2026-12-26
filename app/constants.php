@@ -78,7 +78,7 @@ const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Jul
     'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 /** Versi struktur database; dinaikkan bila ada tabel/kolom baru (lihat database/migrate.php). */
-const DB_VERSI = 5;
+const DB_VERSI = 6;
 
 /* ---------- Kepegawaian ---------- */
 
@@ -118,6 +118,13 @@ const JENIS_SK_PENGANGKATAN = [
 ];
 
 const SEMESTER = ['ganjil' => 'Ganjil', 'genap' => 'Genap'];
+
+/** Status arsip SK. SK yang dimasukkan sendiri oleh guru/karyawan diverifikasi Kepala TU. [label, warna] */
+const STATUS_SK = [
+    'menunggu'      => ['Menunggu verifikasi', 'warning'],
+    'perbaikan'     => ['Perlu perbaikan', 'danger'],
+    'terverifikasi' => ['Terverifikasi', 'success'],
+];
 
 /**
  * Isian data pribadi yang boleh diperbarui sendiri oleh guru/karyawan (menu Data Pribadi Saya).

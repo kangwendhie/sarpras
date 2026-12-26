@@ -20,11 +20,11 @@ if (!array_key_exists('tahun_ajaran', $saringan)) {
 <form class="filter-bar" method="get" role="search">
     <input type="hidden" name="r" value="sk/mengajar">
     <div class="row g-2 align-items-end">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label small" for="q">Cari</label>
             <input type="search" class="form-control" id="q" name="q" value="<?= e($f['q']) ?>" placeholder="Nama guru, NIP, nomor SK, mapel, kelas">
         </div>
-        <div class="col-6 col-md-3 col-lg-2">
+        <div class="col-6 col-md-2">
             <label class="form-label small" for="tahun_ajaran">Tahun ajaran</label>
             <select class="form-select" id="tahun_ajaran" name="tahun_ajaran">
                 <option value="semua"<?= selected($f['tahun_ajaran'], 'semua') ?>>Semua</option>
@@ -38,12 +38,28 @@ if (!array_key_exists('tahun_ajaran', $saringan)) {
                 <?php foreach (SEMESTER as $k => $v): ?><option value="<?= e($k) ?>"<?= selected($f['semester'], $k) ?>><?= e($v) ?></option><?php endforeach; ?>
             </select>
         </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">Semua</option>
+                <?php foreach (STATUS_SK as $k => [$lbl]): ?><option value="<?= e($k) ?>"<?= selected($f['status'], $k) ?>><?= e($lbl) ?></option><?php endforeach; ?>
+            </select>
+        </div>
         <div class="col-md-3 d-flex gap-2">
             <button class="btn btn-primary"><i class="bi bi-funnel"></i> Terapkan</button>
             <a class="btn btn-link text-nowrap" href="<?= e(url('sk/mengajar')) ?>">Atur ulang</a>
         </div>
     </div>
 </form>
+
+<?php $nMenunggu = $kelola ? SkController::jumlahMenunggu()['mengajar'] : 0; ?>
+<?php if ($nMenunggu && $f['status'] !== 'menunggu'): ?>
+    <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="status">
+        <i class="bi bi-hourglass-split"></i>
+        <span><?= angka($nMenunggu) ?> SK kiriman guru/karyawan menunggu verifikasi.</span>
+        <a class="alert-link" href="<?= e(url('sk/mengajar', ['status' => 'menunggu', 'tahun_ajaran' => 'semua'])) ?>">Tampilkan</a>
+    </div>
+<?php endif; ?>
 
 <?php if ($pg['rows']): ?>
     <div class="small mb-2">Jumlah jam mengajar per minggu (hasil filter): <strong><?= angka($jjm) ?> jam</strong></div>
@@ -71,7 +87,7 @@ if (!array_key_exists('tahun_ajaran', $saringan)) {
                         <td class="text-nowrap"><?= e($s['tahun_ajaran']) ?><div class="small text-muted">Semester <?= e(SEMESTER[$s['semester']] ?? $s['semester']) ?></div></td>
                         <td><?= e($s['mapel']) ?><div class="small text-muted"><?= e($s['kelas'] ?? '') ?><?= $s['tugas_tambahan'] ? ($s['kelas'] ? ' · ' : '') . e($s['tugas_tambahan']) : '' ?></div></td>
                         <td class="num"><?= (int)$s['jjm'] ?></td>
-                        <td class="text-break"><?= e($s['nomor_sk']) ?><?= $s['tanggal_sk'] ? '<div class="small text-muted">' . e(tgl($s['tanggal_sk'])) . '</div>' : '' ?></td>
+                        <td class="text-break"><?= e($s['nomor_sk']) ?><?= $s['tanggal_sk'] ? '<div class="small text-muted">' . e(tgl($s['tanggal_sk'])) . '</div>' : '' ?><?= $s['status'] !== 'terverifikasi' ? '<div>' . sk_status_badge($s['status']) . '</div>' : '' ?></td>
                         <td>
                             <?php if ($s['berkas']): ?>
                                 <a class="btn btn-sm btn-outline-primary" target="_blank" href="<?= e(url('sk/berkas', ['jenis' => 'mengajar', 'id' => $s['id']])) ?>"><i class="bi bi-paperclip"></i> Lihat</a>
@@ -80,6 +96,9 @@ if (!array_key_exists('tahun_ajaran', $saringan)) {
                             <?php endif; ?>
                         </td>
                         <td class="text-end text-nowrap">
+                            <?php if ($kelola && $s['status'] !== 'terverifikasi'): ?>
+                                <a class="btn btn-sm btn-warning" href="<?= e(url('sk/periksa', ['jenis' => 'mengajar', 'id' => $s['id']])) ?>"><i class="bi bi-clipboard-check"></i> Periksa</a>
+                            <?php endif; ?>
                             <?php if ($kelola): ?>
                                 <a class="btn btn-sm btn-light" href="<?= e(url('sk/mengajar/form', ['id' => $s['id']])) ?>" aria-label="Ubah SK <?= e($s['nomor_sk']) ?>"><i class="bi bi-pencil"></i></a>
                                 <form method="post" action="<?= e(url('sk/hapus')) ?>" class="d-inline" data-confirm="Hapus SK mengajar <?= e(nama_gelar($s)) ?> (<?= e($s['tahun_ajaran']) ?>) beserta berkasnya?">

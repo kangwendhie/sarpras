@@ -17,11 +17,11 @@ $saringan = array_diff_key($_GET, ['r' => 1, 'page' => 1, 'export' => 1]);
 <form class="filter-bar" method="get" role="search">
     <input type="hidden" name="r" value="sk/pengangkatan">
     <div class="row g-2 align-items-end">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label class="form-label small" for="q">Cari</label>
             <input type="search" class="form-control" id="q" name="q" value="<?= e($f['q']) ?>" placeholder="Nama, NIP, nomor SK">
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-2">
             <label class="form-label small" for="jenis_sk">Jenis SK</label>
             <select class="form-select" id="jenis_sk" name="jenis_sk">
                 <option value="">Semua</option>
@@ -43,12 +43,28 @@ $saringan = array_diff_key($_GET, ['r' => 1, 'page' => 1, 'export' => 1]);
                 <?php foreach ($tahun as $t): ?><option<?= selected($f['tahun'], $t) ?>><?= e($t) ?></option><?php endforeach; ?>
             </select>
         </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">Semua</option>
+                <?php foreach (STATUS_SK as $k => [$lbl]): ?><option value="<?= e($k) ?>"<?= selected($f['status'], $k) ?>><?= e($lbl) ?></option><?php endforeach; ?>
+            </select>
+        </div>
         <div class="col-6 col-md-2 d-flex gap-2">
             <button class="btn btn-primary"><i class="bi bi-funnel"></i> Terapkan</button>
             <a class="btn btn-link text-nowrap" href="<?= e(url('sk/pengangkatan')) ?>">Atur ulang</a>
         </div>
     </div>
 </form>
+
+<?php $nMenunggu = $kelola ? SkController::jumlahMenunggu()['pengangkatan'] : 0; ?>
+<?php if ($nMenunggu && $f['status'] !== 'menunggu'): ?>
+    <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="status">
+        <i class="bi bi-hourglass-split"></i>
+        <span><?= angka($nMenunggu) ?> SK kiriman guru/karyawan menunggu verifikasi.</span>
+        <a class="alert-link" href="<?= e(url('sk/pengangkatan', ['status' => 'menunggu'])) ?>">Tampilkan</a>
+    </div>
+<?php endif; ?>
 
 <div class="card">
     <?php if (!$pg['rows']): ?>
@@ -73,7 +89,7 @@ $saringan = array_diff_key($_GET, ['r' => 1, 'page' => 1, 'export' => 1]);
                             <div class="small text-muted"><?= $s['nip'] ? 'NIP ' . e($s['nip']) : ($s['jenis_pegawai'] === 'guru' ? 'Guru' : 'Karyawan') ?></div>
                         </td>
                         <td><?= e(JENIS_SK_PENGANGKATAN[$s['jenis_sk']] ?? $s['jenis_sk']) ?></td>
-                        <td class="text-break"><?= e($s['nomor_sk']) ?></td>
+                        <td class="text-break"><?= e($s['nomor_sk']) ?><?= $s['status'] !== 'terverifikasi' ? '<div>' . sk_status_badge($s['status']) . '</div>' : '' ?></td>
                         <td class="text-nowrap"><?= e(tgl($s['tanggal_sk'])) ?></td>
                         <td class="text-nowrap"><?= e(tgl($s['tmt'])) ?></td>
                         <td>
@@ -84,6 +100,9 @@ $saringan = array_diff_key($_GET, ['r' => 1, 'page' => 1, 'export' => 1]);
                             <?php endif; ?>
                         </td>
                         <td class="text-end text-nowrap">
+                            <?php if ($kelola && $s['status'] !== 'terverifikasi'): ?>
+                                <a class="btn btn-sm btn-warning" href="<?= e(url('sk/periksa', ['jenis' => 'pengangkatan', 'id' => $s['id']])) ?>"><i class="bi bi-clipboard-check"></i> Periksa</a>
+                            <?php endif; ?>
                             <?php if ($kelola): ?>
                                 <a class="btn btn-sm btn-light" href="<?= e(url('sk/pengangkatan/form', ['id' => $s['id']])) ?>" aria-label="Ubah SK <?= e($s['nomor_sk']) ?>"><i class="bi bi-pencil"></i></a>
                                 <form method="post" action="<?= e(url('sk/hapus')) ?>" class="d-inline" data-confirm="Hapus SK nomor <?= e($s['nomor_sk']) ?> beserta berkasnya?">

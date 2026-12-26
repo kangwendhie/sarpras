@@ -162,6 +162,27 @@ function migrate_db(): void
         }
     }
 
+    if ($versi < 6) {
+        // v6: SK dapat dimasukkan sendiri oleh guru/karyawan, lalu diverifikasi Kepala TU.
+        foreach (['sk_pengangkatan', 'sk_mengajar'] as $tabel) {
+            $ada = $my
+                ? array_column(DB::all("SHOW COLUMNS FROM $tabel"), 'Field')
+                : array_column(DB::all("PRAGMA table_info($tabel)"), 'name');
+            $kolom = [
+                'status'             => "VARCHAR(20) NOT NULL DEFAULT 'terverifikasi'",
+                'diinput_oleh'       => "$fk NULL",
+                'diverifikasi_oleh'  => "$fk NULL",
+                'diverifikasi_at'    => 'DATETIME NULL',
+                'catatan_verifikasi' => 'TEXT NULL',
+            ];
+            foreach ($kolom as $k => $def) {
+                if (!in_array($k, $ada, true)) {
+                    $pdo->exec("ALTER TABLE $tabel ADD COLUMN $k $def");
+                }
+            }
+        }
+    }
+
     if (DB::val("SELECT 1 FROM pengaturan WHERE kunci = 'db_versi'")) {
         DB::update('pengaturan', ['nilai' => (string)DB_VERSI], 'kunci = ?', ['db_versi']);
     } else {

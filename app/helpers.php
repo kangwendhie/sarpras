@@ -444,3 +444,10 @@ function pegawai_saya_id(): int
 {
     return (int)(user()['pegawai_id'] ?? 0);
 }
+
+/** Lencana status arsip SK. */
+function sk_status_badge(?string $status): string
+{
+    [$label, $warna] = STATUS_SK[$status ?? 'terverifikasi'] ?? STATUS_SK['terverifikasi'];
+    return '<span class="badge text-bg-' . $warna . '">' . e($label) . '</span>';
+}

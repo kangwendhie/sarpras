@@ -39,7 +39,7 @@ foreach ($rows as $r) {
                 <td><?= e($r['kelas'] ?? '') ?></td>
                 <td class="num"><?= (int)$r['jjm'] ?></td>
                 <td><?= e($r['tugas_tambahan'] ?? '') ?></td>
-                <td><?= e($r['nomor_sk']) ?><?= $r['tanggal_sk'] ? '<br>' . e(tgl($r['tanggal_sk'])) : '' ?></td>
+                <td><?= e($r['nomor_sk']) ?><?= $r['tanggal_sk'] ? '<br>' . e(tgl($r['tanggal_sk'])) : '' ?><?= ($r['status'] ?? 'terverifikasi') !== 'terverifikasi' ? '<br><em>(' . e(STATUS_SK[$r['status']][0]) . ')</em>' : '' ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>

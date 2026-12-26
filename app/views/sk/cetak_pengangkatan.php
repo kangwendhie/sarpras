@@ -26,7 +26,7 @@ foreach ($rows as $r) {
                 <td></td><td></td>
             <?php endif; ?>
             <td><?= e(JENIS_SK_PENGANGKATAN[$r['jenis_sk']] ?? $r['jenis_sk']) ?></td>
-            <td><?= e($r['nomor_sk']) ?></td>
+            <td><?= e($r['nomor_sk']) ?><?= ($r['status'] ?? 'terverifikasi') !== 'terverifikasi' ? '<br><em>(' . e(STATUS_SK[$r['status']][0]) . ')</em>' : '' ?></td>
             <td class="text-nowrap"><?= e(tgl($r['tanggal_sk'])) ?></td>
             <td class="text-nowrap"><?= e(tgl($r['tmt'])) ?></td>
             <td><?= e($r['pejabat'] ?? '') ?></td>

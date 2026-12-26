@@ -3,20 +3,35 @@
 $err = static fn($k) => isset($errors[$k]) ? '<div class="invalid-feedback d-block">' . e($errors[$k]) . '</div>' : '';
 $inv = static fn($k) => isset($errors[$k]) ? ' is-invalid' : '';
 $v = static fn($k) => e($data[$k] ?? '');
-$batal = $kembaliKe === 'pegawai' && !empty($data['pegawai_id']) ? url('pegawai/lihat', ['id' => $data['pegawai_id']]) : url('sk/mengajar');
+$mandiri = !empty($mandiri);
+$batal = $mandiri ? url('data-saya') : ($kembaliKe === 'pegawai' && !empty($data['pegawai_id']) ? url('pegawai/lihat', ['id' => $data['pegawai_id']]) : url('sk/mengajar'));
 $jenisSk = 'mengajar';
 $labelPegawai = 'Guru';
 ?>
 <div class="page-header">
     <div>
         <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
-            <li class="breadcrumb-item"><a href="<?= e(url('sk/mengajar')) ?>">SK Mengajar</a></li>
+            <li class="breadcrumb-item"><a href="<?= e($mandiri ? url('data-saya') : url('sk/mengajar')) ?>"><?= $mandiri ? 'Data Pribadi Saya' : 'SK Mengajar' ?></a></li>
             <li class="breadcrumb-item active" aria-current="page"><?= $row ? 'Ubah' : 'Tambah' ?></li>
         </ol></nav>
         <h1><?= e($title) ?></h1>
         <p class="subtitle">SK pembagian tugas mengajar satu guru untuk satu semester.</p>
     </div>
 </div>
+
+<?php if ($mandiri): ?>
+    <?php if (($row['status'] ?? '') === 'perbaikan' && !empty($row['catatan_verifikasi'])): ?>
+        <div class="alert alert-danger d-flex gap-2" style="max-width: 860px">
+            <i class="bi bi-arrow-return-left"></i>
+            <div><strong>Catatan perbaikan dari Kepala TU:</strong> <?= nl2br(e($row['catatan_verifikasi'])) ?></div>
+        </div>
+    <?php endif; ?>
+    <div class="alert alert-info d-flex gap-2" style="max-width: 860px">
+        <i class="bi bi-info-circle-fill"></i>
+        <div>SK yang Anda simpan akan <strong>diverifikasi Kepala TU</strong> dengan mencocokkan scan SK. Wajib mengunggah scan SK.
+            Selama belum diverifikasi, SK masih dapat Anda ubah atau hapus.</div>
+    </div>
+<?php endif; ?>
 
 <?php if ($errors): ?>
     <div class="alert alert-danger" role="alert">Periksa kembali isian yang ditandai.<?= isset($errors['berkas']) ? '' : ' Bila tadi memilih berkas, pilih lagi berkasnya.' ?></div>
@@ -81,7 +96,7 @@ $labelPegawai = 'Guru';
         </div>
     </div>
     <div class="card-footer bg-white d-flex gap-2">
-        <button class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+        <button class="btn btn-primary"><i class="bi bi-<?= $mandiri ? 'send' : 'save' ?>"></i> <?= $mandiri ? 'Simpan &amp; Kirim untuk Verifikasi' : 'Simpan' ?></button>
         <a class="btn btn-outline-secondary" href="<?= e($batal) ?>">Batal</a>
     </div>
 </form>

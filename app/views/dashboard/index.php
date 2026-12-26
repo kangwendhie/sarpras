@@ -22,6 +22,21 @@ $stat = static function (string $label, string $value, string $icon, string $ton
     </div>
 <?php endif; ?>
 
+<?php if (has_role(...ROLES_KEPEGAWAIAN_KELOLA) && ($skMenunggu = SkController::jumlahMenunggu()) && array_sum($skMenunggu)): ?>
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">
+        <i class="bi bi-hourglass-split"></i>
+        <span class="me-auto"><?= angka(array_sum($skMenunggu)) ?> SK kiriman guru/karyawan menunggu verifikasi.</span>
+        <?php if ($skMenunggu['pengangkatan']): ?><a class="btn btn-sm btn-warning" href="<?= e(url('sk/pengangkatan', ['status' => 'menunggu'])) ?>">SK Pengangkatan (<?= angka($skMenunggu['pengangkatan']) ?>)</a><?php endif; ?>
+        <?php if ($skMenunggu['mengajar']): ?><a class="btn btn-sm btn-warning" href="<?= e(url('sk/mengajar', ['status' => 'menunggu', 'tahun_ajaran' => 'semua'])) ?>">SK Mengajar (<?= angka($skMenunggu['mengajar']) ?>)</a><?php endif; ?>
+    </div>
+<?php endif; ?>
+<?php if ($nPerbaikan = SkController::jumlahPerbaikanSaya()): ?>
+    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="status">
+        <i class="bi bi-arrow-return-left"></i>
+        <span class="me-auto"><?= angka($nPerbaikan) ?> SK yang Anda kirim dikembalikan Kepala TU untuk diperbaiki.</span>
+        <a class="btn btn-sm btn-danger" href="<?= e(url('data-saya')) ?>">Lihat &amp; Perbaiki</a>
+    </div>
+<?php endif; ?>
 <?php if ($kosong = DataSayaController::pengingat()): ?>
     <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">
         <i class="bi bi-person-exclamation"></i>

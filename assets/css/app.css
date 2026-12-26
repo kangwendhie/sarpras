@@ -203,3 +203,6 @@ a.stat-card:hover { box-shadow: 0 4px 14px rgba(16, 40, 60, .1); }
 .foto-kosong { display: grid; place-items: center; font-size: 3.5rem; color: #b6c0ca; }
 .ringkas-impor { min-width: 104px; padding: .35rem .85rem; border-left: 4px solid; border-radius: .375rem; background: #f8fafb; }
 table.hanya-galat tbody tr:not(.baris-galat) { display: none; }
+
+/* Pratinjau scan SK saat diperiksa Kepala TU */
+.pratinjau-sk { width: 100%; min-height: 70vh; border: 0; display: block; }

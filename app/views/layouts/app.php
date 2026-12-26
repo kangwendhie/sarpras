@@ -46,8 +46,9 @@ if (has_role('admin')) {
 if (has_role(...ROLES_KEPEGAWAIAN_LIHAT)) {
     $menu[] = ['Kepegawaian', null, null];
     $menu[] = ['Guru & Karyawan', 'pegawai', 'person-vcard'];
-    $menu[] = ['SK Pengangkatan', 'sk/pengangkatan', 'file-earmark-text'];
-    $menu[] = ['SK Mengajar', 'sk/mengajar', 'journal-bookmark'];
+    $skMenunggu = has_role(...ROLES_KEPEGAWAIAN_KELOLA) ? SkController::jumlahMenunggu() : ['pengangkatan' => 0, 'mengajar' => 0];
+    $menu[] = ['SK Pengangkatan', 'sk/pengangkatan', 'file-earmark-text', [], $skMenunggu['pengangkatan']];
+    $menu[] = ['SK Mengajar', 'sk/mengajar', 'journal-bookmark', [], $skMenunggu['mengajar']];
     $menu[] = ['Laporan Kepegawaian', 'kepegawaian/laporan', 'printer'];
 }
 $logo = setting('logo');
