@@ -143,6 +143,25 @@ function migrate_db(): void
         }
     }
 
+    if ($versi < 5) {
+        // v5: riwayat perubahan data guru/karyawan (termasuk yang diperbarui sendiri oleh pegawai).
+        $pdo->exec("CREATE TABLE IF NOT EXISTS pegawai_log (
+            id $pk,
+            pegawai_id $fk NOT NULL,
+            user_id $fk NULL,
+            sumber VARCHAR(20) NOT NULL DEFAULT 'form',
+            perubahan TEXT NOT NULL,
+            created_at DATETIME NULL,
+            " . ($my ? 'INDEX idx_pegawai_log (pegawai_id), INDEX idx_pegawai_log_waktu (sumber, created_at),' : '') . "
+            FOREIGN KEY (pegawai_id) REFERENCES pegawai(id) ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+        )$end");
+        if (!$my) {
+            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_pegawai_log ON pegawai_log(pegawai_id)');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_pegawai_log_waktu ON pegawai_log(sumber, created_at)');
+        }
+    }
+
     if (DB::val("SELECT 1 FROM pengaturan WHERE kunci = 'db_versi'")) {
         DB::update('pengaturan', ['nilai' => (string)DB_VERSI], 'kunci = ?', ['db_versi']);
     } else {

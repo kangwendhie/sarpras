@@ -53,7 +53,10 @@ final class AuthController
         $errors = [];
         if (is_post()) {
             $aksi = input('aksi');
-            if ($aksi === 'profil') {
+            if ($aksi === 'profil' && pegawai_saya_id()) {
+                // Akun yang terhubung ke data guru/karyawan: data diri diperbarui lewat Data Pribadi Saya.
+                redirect('data-saya/ubah');
+            } elseif ($aksi === 'profil') {
                 $nama = (string)input('nama');
                 if ($nama === '') {
                     $errors['nama'] = 'Nama wajib diisi.';

@@ -17,6 +17,17 @@
         <div class="card h-100">
             <div class="card-header">Data Diri</div>
             <div class="card-body">
+                <?php if (pegawai_saya_id()): ?>
+                    <dl class="dl-grid mb-3">
+                        <dt>Nama pengguna</dt><dd><code><?= e($u['username']) ?></code></dd>
+                        <dt>Nama</dt><dd><?= e($u['nama']) ?></dd>
+                        <dt>NIP / NUPTK</dt><dd><?= e($u['nip'] ?: '-') ?></dd>
+                        <dt>Email</dt><dd class="text-break"><?= e($u['email'] ?: '-') ?></dd>
+                        <dt>Telepon</dt><dd><?= e($u['telepon'] ?: '-') ?></dd>
+                    </dl>
+                    <p class="small text-muted">Akun Anda terhubung ke data guru &amp; karyawan sekolah. Data diri diperbarui melalui menu Data Pribadi Saya.</p>
+                    <a class="btn btn-primary" href="<?= e(url('data-saya')) ?>"><i class="bi bi-person-badge"></i> Buka Data Pribadi Saya</a>
+                <?php else: ?>
                 <form method="post">
                     <?= csrf_field() ?>
                     <input type="hidden" name="aksi" value="profil">
@@ -46,6 +57,7 @@
                     </div>
                     <button class="btn btn-primary"><i class="bi bi-save"></i> Simpan Profil</button>
                 </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>

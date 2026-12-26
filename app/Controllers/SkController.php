@@ -350,10 +350,13 @@ final class SkController
     /** Buka berkas scan SK (PDF/gambar). */
     public static function berkas(): void
     {
-        require_role(...ROLES_KEPEGAWAIAN_LIHAT);
         $jenis = isset(self::JENIS[query('jenis')]) ? query('jenis') : 'pengangkatan';
         $tabel = self::JENIS[$jenis]['tabel'];
-        $row = DB::one("SELECT berkas, berkas_nama, nomor_sk FROM $tabel WHERE id = ?", [(int)query('id')]);
+        $row = DB::one("SELECT pegawai_id, berkas, berkas_nama, nomor_sk FROM $tabel WHERE id = ?", [(int)query('id')]);
+        // Pengelola/pimpinan, atau guru/karyawan pemilik SK itu sendiri.
+        if (!has_role(...ROLES_KEPEGAWAIAN_LIHAT) && (!$row || pegawai_saya_id() !== (int)$row['pegawai_id'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
         if (!$row) {
             abort(404, 'Arsip SK tidak ditemukan.');
         }

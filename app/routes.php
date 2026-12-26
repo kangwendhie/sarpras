@@ -69,6 +69,8 @@ return [
     'sk/hapus'             => ['SkController', 'hapus'],
     'sk/berkas'            => ['SkController', 'berkas'],
     'kepegawaian/laporan'  => ['PegawaiController', 'laporan'],
+    'data-saya'            => ['DataSayaController', 'index'],
+    'data-saya/ubah'       => ['DataSayaController', 'ubah'],
 
     'pengaturan' => ['PengaturanController', 'index'],
 ];

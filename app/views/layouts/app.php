@@ -15,6 +15,9 @@ $menu = [];
 $menu[] = ['Utama', null, null];
 $menu[] = ['Dashboard', 'dashboard', 'speedometer2'];
 $menu[] = ['Data Inventaris', 'inventaris', 'box-seam'];
+if (pegawai_saya_id()) {
+    $menu[] = ['Data Pribadi Saya', 'data-saya', 'person-badge'];
+}
 $menu[] = ['Pengajuan Belanja', null, null];
 if (has_role(...ROLES_PENGAJU)) {
     $menu[] = ['Pengajuan Saya', 'pengajuan', 'cart-plus', ['pengajuan/form']];
@@ -105,6 +108,9 @@ $logo = setting('logo');
                     </span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
+                    <?php if (pegawai_saya_id()): ?>
+                        <li><a class="dropdown-item" href="<?= e(url('data-saya')) ?>"><i class="bi bi-person-badge me-2"></i>Data Pribadi Saya</a></li>
+                    <?php endif; ?>
                     <li><a class="dropdown-item" href="<?= e(url('profil')) ?>"><i class="bi bi-person-circle me-2"></i>Profil &amp; Kata Sandi</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>

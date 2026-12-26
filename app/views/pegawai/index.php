@@ -1,5 +1,5 @@
 <?php
-/** @var array $pg @var array $f @var array $ringkas @var bool $kelola */
+/** @var array $pg @var array $f @var array $ringkas @var bool $kelola @var array $mandiriBaru */
 $saringan = array_diff_key($_GET, ['r' => 1, 'page' => 1, 'export' => 1]);
 if (!array_key_exists('aktif', $saringan)) {
     $saringan['aktif'] = $f['aktif'];
@@ -19,6 +19,15 @@ if (!array_key_exists('aktif', $saringan)) {
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($mandiriBaru): ?>
+    <div class="alert alert-info small" role="status">
+        <i class="bi bi-person-check me-1"></i>
+        <strong>Diperbarui sendiri oleh guru/karyawan (14 hari terakhir):</strong>
+        <?php foreach ($mandiriBaru as $i => $m): ?><?= $i ? ', ' : ' ' ?><a class="alert-link" href="<?= e(url('pegawai/lihat', ['id' => $m['id']])) ?>#riwayat"><?= e(nama_gelar($m)) ?></a> <span class="text-muted">(<?= e(tgl($m['waktu'])) ?>)</span><?php endforeach; ?>.
+        Periksa perubahannya di bagian <em>Riwayat Perubahan Data</em> pada halaman masing-masing.
+    </div>
+<?php endif; ?>
 
 <form class="filter-bar" method="get" role="search">
     <input type="hidden" name="r" value="pegawai">

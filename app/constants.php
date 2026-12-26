@@ -78,7 +78,7 @@ const BULAN = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Jul
     'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 /** Versi struktur database; dinaikkan bila ada tabel/kolom baru (lihat database/migrate.php). */
-const DB_VERSI = 4;
+const DB_VERSI = 5;
 
 /* ---------- Kepegawaian ---------- */
 
@@ -119,3 +119,11 @@ const JENIS_SK_PENGANGKATAN = [
 
 const SEMESTER = ['ganjil' => 'Ganjil', 'genap' => 'Genap'];
 
+/**
+ * Isian data pribadi yang boleh diperbarui sendiri oleh guru/karyawan (menu Data Pribadi Saya).
+ * Nama, NIP, NUPTK, jenis, dan data kepegawaian tetap dikelola Kepala TU.
+ */
+const KOLOM_PEGAWAI_MANDIRI = [
+    'gelar_depan', 'gelar_belakang', 'nik', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'agama', 'status_kawin',
+    'pendidikan', 'prodi', 'perguruan_tinggi', 'tahun_lulus', 'telepon', 'email', 'alamat',
+];

@@ -439,3 +439,8 @@ function pilihan_tahun_ajaran(array $tambahan = []): array
     return array_values($out);
 }
 
+/** ID data guru/karyawan milik pengguna yang sedang masuk (0 bila akunnya tidak terhubung). */
+function pegawai_saya_id(): int
+{
+    return (int)(user()['pegawai_id'] ?? 0);
+}

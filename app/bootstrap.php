@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('BASE_PATH', dirname(__DIR__));
-define('APP_VERSION', '1.6.0');
+define('APP_VERSION', '1.7.0');
 
 $configFile = is_file(BASE_PATH . '/config.php') ? BASE_PATH . '/config.php' : BASE_PATH . '/config.sample.php';
 $GLOBALS['__config'] = require $configFile;
@@ -36,6 +36,7 @@ require BASE_PATH . '/app/PengajuanService.php';
 require BASE_PATH . '/app/Arsip.php';
 require BASE_PATH . '/app/Xlsx.php';
 require BASE_PATH . '/app/PegawaiImpor.php';
+require BASE_PATH . '/app/PegawaiLog.php';
 
 spl_autoload_register(static function (string $class): void {
     $file = BASE_PATH . '/app/Controllers/' . $class . '.php';

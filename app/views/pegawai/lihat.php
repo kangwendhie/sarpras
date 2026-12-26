@@ -1,5 +1,6 @@
 <?php
-/** @var array $p @var array $skp @var array $skm @var bool $kelola */
+/** @var array $p @var array $skp @var array $skm @var bool $kelola @var ?array $akun @var array $riwayat @var bool $mandiri */
+$mandiri = !empty($mandiri);
 $d = static fn($v) => ($v === null || $v === '') ? '<span class="text-muted">-</span>' : e($v);
 $berkasLink = static function (string $jenis, array $s): string {
     if (!$s['berkas']) {
@@ -20,11 +21,16 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
 ?>
 <div class="page-header">
     <div>
+        <?php if ($mandiri): ?>
+        <h1>Data Pribadi Saya</h1>
+        <p class="subtitle mb-0 fw-semibold"><?= e(nama_gelar($p)) ?></p>
+        <?php else: ?>
         <nav aria-label="breadcrumb"><ol class="breadcrumb small mb-1">
             <li class="breadcrumb-item"><a href="<?= e(url('pegawai')) ?>">Guru &amp; Karyawan</a></li>
             <li class="breadcrumb-item active" aria-current="page"><?= e($p['nama']) ?></li>
         </ol></nav>
         <h1><?= e(nama_gelar($p)) ?></h1>
+        <?php endif; ?>
         <p class="subtitle">
             <?= e(JENIS_PEGAWAI[$p['jenis']] ?? $p['jenis']) ?> · <?= e(STATUS_PEGAWAI[$p['status_kepegawaian']] ?? '') ?>
             <?php if (!$p['aktif']): ?><span class="badge text-bg-secondary ms-1">Tidak aktif</span><?php endif; ?>
@@ -32,6 +38,9 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-outline-secondary" target="_blank" href="<?= e(url('pegawai/biodata', ['id' => $p['id']])) ?>"><i class="bi bi-printer"></i> Cetak Biodata</a>
+        <?php if ($mandiri): ?>
+            <a class="btn btn-primary" href="<?= e(url('data-saya/ubah')) ?>"><i class="bi bi-pencil-square"></i> Perbarui Data Saya</a>
+        <?php endif; ?>
         <?php if ($kelola): ?>
             <a class="btn btn-primary" href="<?= e(url('pegawai/form', ['id' => $p['id']])) ?>"><i class="bi bi-pencil"></i> Ubah</a>
             <form method="post" action="<?= e(url('pegawai/hapus')) ?>" data-confirm="Hapus data <?= e(nama_gelar($p)) ?> beserta seluruh arsip SK dan berkasnya? Data yang dihapus tidak dapat dikembalikan. Untuk pegawai yang pindah/pensiun, cukup tandai tidak aktif.">
@@ -42,6 +51,18 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($mandiri): ?>
+    <?php if (!empty($kosong)): ?>
+        <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="status">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>Data Anda belum lengkap: <?= e(implode(', ', $kosong)) ?>.</span>
+            <a class="alert-link" href="<?= e(url('data-saya/ubah')) ?>">Lengkapi sekarang</a>
+        </div>
+    <?php endif; ?>
+    <p class="text-muted small">Nama, NIP, NUPTK, status kepegawaian, jabatan, dan arsip SK dikelola Kepala Tata Usaha.
+        Bila ada yang keliru, sampaikan kepada Kepala TU.</p>
+<?php endif; ?>
 
 <div class="row g-4 mb-4">
     <div class="col-lg-4">
@@ -117,7 +138,7 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
                             <dt>Pangkat / gol.</dt><dd><?= $d($p['pangkat_golongan']) ?></dd>
                             <dt>Pendidikan</dt><dd><?= $d(trim(($p['pendidikan'] ?? '') . ' ' . ($p['prodi'] ?? ''))) ?></dd>
                             <dt>Perguruan tinggi</dt><dd><?= $d($p['perguruan_tinggi']) ?><?= $p['tahun_lulus'] ? ' <span class="text-muted">(' . (int)$p['tahun_lulus'] . ')</span>' : '' ?></dd>
-                            <dt>Keterangan</dt><dd><?= $p['keterangan'] ? nl2br(e($p['keterangan'])) : $d(null) ?></dd>
+                            <?php if (!$mandiri): ?><dt>Keterangan</dt><dd><?= $p['keterangan'] ? nl2br(e($p['keterangan'])) : $d(null) ?></dd><?php endif; ?>
                             <dt>Diperbarui</dt><dd><?= e(tgl($p['updated_at'], true)) ?></dd>
                         </dl>
                     </div>
@@ -198,5 +219,30 @@ $masaKerja = $p['tmt_kerja'] ? (new DateTime($p['tmt_kerja']))->diff(new DateTim
             </table>
         </div>
     <?php endif; ?>
+</div>
+<?php endif; ?>
+
+<?php if (!$mandiri && $riwayat): ?>
+<div class="card mt-4" id="riwayat">
+    <div class="card-header"><i class="bi bi-clock-history me-1"></i> Riwayat Perubahan Data</div>
+    <ul class="list-group list-group-flush">
+        <?php foreach ($riwayat as $l): ?>
+            <li class="list-group-item">
+                <div class="d-flex flex-wrap gap-2 align-items-center small mb-1">
+                    <span class="fw-semibold"><?= e(tgl($l['created_at'], true)) ?></span>
+                    <span class="text-muted">oleh <?= e($l['user_nama'] ?? 'pengguna terhapus') ?></span>
+                    <span class="badge <?= $l['sumber'] === 'mandiri' ? 'text-bg-info' : 'text-bg-light border' ?>"><?= e(PegawaiLog::SUMBER[$l['sumber']] ?? $l['sumber']) ?></span>
+                </div>
+                <ul class="small mb-0 ps-3">
+                    <?php foreach ($l['perubahan'] as $k => [$lama, $baru]): ?>
+                        <li><?= e(PegawaiLog::label($k)) ?>:
+                            <?php if ($k === 'foto'): ?><?= $baru ? 'foto diganti' : 'foto dihapus' ?>
+                            <?php else: ?><span class="text-muted<?= ($lama === null || $lama === '') ? '' : ' text-decoration-line-through' ?>"><?= e(PegawaiLog::nilai($k, $lama)) ?></span> &rarr; <?= e(PegawaiLog::nilai($k, $baru)) ?><?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </li>
+        <?php endforeach; ?>
+    </ul>
 </div>
 <?php endif; ?>

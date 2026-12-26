@@ -620,7 +620,9 @@ final class PegawaiImpor
                     DB::insert('pegawai', $r['data'] + ['created_at' => now(), 'updated_at' => now()]);
                     $n['baru']++;
                 } elseif ($r['aksi'] === 'perbarui' && $r['data']) {
+                    $lama = DB::one('SELECT * FROM pegawai WHERE id = ?', [$r['id']]) ?? [];
                     DB::update('pegawai', $r['data'] + ['updated_at' => now()], 'id = ?', [$r['id']]);
+                    PegawaiLog::catat((int)$r['id'], $lama, $r['data'], 'impor');
                     $n['perbarui']++;
                 }
             }

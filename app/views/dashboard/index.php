@@ -22,6 +22,14 @@ $stat = static function (string $label, string $value, string $icon, string $ton
     </div>
 <?php endif; ?>
 
+<?php if ($kosong = DataSayaController::pengingat()): ?>
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status">
+        <i class="bi bi-person-exclamation"></i>
+        <span class="me-auto">Data pribadi Anda belum lengkap (<?= e(implode(', ', $kosong)) ?>).</span>
+        <a class="btn btn-sm btn-warning" href="<?= e(url('data-saya/ubah')) ?>">Lengkapi Data Pribadi</a>
+    </div>
+<?php endif; ?>
+
 <?php require BASE_PATH . '/app/views/partials/cutoff.php'; ?>
 
 <?php if ($antrean || has_role('kajur', 'sarpras')): ?>

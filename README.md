@@ -95,6 +95,12 @@ Dikelola **Kepala Tata Usaha** dan **Administrator**; **Kepala Sekolah** dapat m
   saat pertama masuk sebelum dapat membuka menu lain. Akun lama dengan NIP yang sama cukup ditautkan, nama yang mirip
   dengan akun lama ditandai. *Cetak Daftar Akun* mencetak nama pengguna & kata sandi awal untuk dibagikan (hanya akun yang
   belum mengganti kata sandi). Admin bisa mengatur ulang kata sandi pengguna yang lupa ke `guru123`.
+- **Data Pribadi Saya** (guru & karyawan yang akunnya terhubung ke data kepegawaian): melihat data, arsip SK, dan mencetak
+  biodata sendiri, serta **memperbarui data pribadi** (gelar, NIK, tempat/tanggal lahir, agama, status perkawinan, pendidikan,
+  telepon, email, alamat, pas foto). Nama, NIP, NUPTK, jenis, dan data kepegawaian terkunci; tetap dikelola Kepala TU.
+  Dasbor mengingatkan bila data penting belum diisi. Setiap perubahan (oleh pegawai sendiri, formulir KTU, atau impor)
+  tercatat di **Riwayat Perubahan Data** pada halaman detail, dan daftar Guru & Karyawan menampilkan siapa saja yang baru
+  memperbarui datanya sendiri agar mudah diperiksa.
 - Berkas dan foto disimpan di `storage/arsip/` dengan nama acak dan hanya bisa dibuka oleh pengguna yang berhak.
 - **Laporan cetak** (menu *Laporan Kepegawaian*), semuanya dengan kop sekolah & tanda tangan, juga ekspor CSV:
   - Daftar guru & karyawan beserta rekapitulasi (jenis, L/P, status kepegawaian).

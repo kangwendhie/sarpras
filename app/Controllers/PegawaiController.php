@@ -102,6 +102,7 @@ final class PegawaiController
             'f'       => $f,
             'ringkas' => $ringkas,
             'kelola'  => self::bolehKelola(),
+            'mandiriBaru' => PegawaiLog::terbaruMandiri(),
         ]);
     }
 
@@ -116,6 +117,8 @@ final class PegawaiController
             'skm'    => SkController::daftarMengajar((int)$p['id']),
             'kelola' => self::bolehKelola(),
             'akun'   => has_role('admin') ? AkunPegawaiController::akunPegawai($p) : null,
+            'riwayat' => PegawaiLog::daftar((int)$p['id']),
+            'mandiri' => false,
         ]);
     }
 
@@ -137,73 +140,22 @@ final class PegawaiController
         $data = $row ?? ['jenis' => query('jenis') === 'karyawan' ? 'karyawan' : 'guru', 'jenis_kelamin' => 'L', 'status_kepegawaian' => 'honorer', 'aktif' => 1];
 
         if (is_post()) {
-            $digit = static fn(string $k): ?string => ($v = preg_replace('/\D+/', '', (string)input($k))) !== '' ? $v : null;
-            $teks = static fn(string $k, int $max = 150): ?string => ($v = mb_substr((string)input($k), 0, $max)) !== '' ? $v : null;
-            $data = [
-                'jenis'              => isset(JENIS_PEGAWAI[input('jenis')]) ? input('jenis') : 'guru',
-                'nama'               => mb_substr((string)input('nama'), 0, 150),
-                'gelar_depan'        => $teks('gelar_depan', 30),
-                'gelar_belakang'     => $teks('gelar_belakang', 60),
-                'nip'                => $digit('nip'),
-                'nuptk'              => $digit('nuptk'),
-                'nik'                => $digit('nik'),
-                'jenis_kelamin'      => input('jenis_kelamin') === 'P' ? 'P' : 'L',
-                'tempat_lahir'       => $teks('tempat_lahir', 100),
-                'tanggal_lahir'      => tanggal_db(input('tanggal_lahir')),
-                'agama'              => in_array(input('agama'), AGAMA, true) ? input('agama') : null,
-                'status_kawin'       => in_array(input('status_kawin'), STATUS_KAWIN, true) ? input('status_kawin') : null,
-                'alamat'             => $teks('alamat', 500),
-                'telepon'            => $teks('telepon', 30),
-                'email'              => $teks('email'),
-                'pendidikan'         => in_array(input('pendidikan'), PENDIDIKAN, true) ? input('pendidikan') : null,
-                'prodi'              => $teks('prodi'),
-                'perguruan_tinggi'   => $teks('perguruan_tinggi'),
-                'tahun_lulus'        => int_or_null(input('tahun_lulus')),
-                'status_kepegawaian' => isset(STATUS_PEGAWAI[input('status_kepegawaian')]) ? input('status_kepegawaian') : 'honorer',
-                'pangkat_golongan'   => $teks('pangkat_golongan', 60),
-                'jabatan'            => $teks('jabatan', 100),
-                'mapel'              => $teks('mapel'),
-                'jurusan_id'         => int_or_null(input('jurusan_id')),
-                'tmt_kerja'          => tanggal_db(input('tmt_kerja')),
-                'aktif'              => input('aktif') ? 1 : 0,
-                'keterangan'         => $teks('keterangan', 1000),
-            ];
-            $errors = self::validasi($data, $id);
-            if (trim((string)input('tanggal_lahir')) !== '' && $data['tanggal_lahir'] === null) {
-                $errors['tanggal_lahir'] = 'Tanggal lahir tidak valid.';
-            }
-            if (trim((string)input('tmt_kerja')) !== '' && $data['tmt_kerja'] === null) {
-                $errors['tmt_kerja'] = 'Tanggal tidak valid.';
-            }
-            if ($data['jurusan_id'] !== null && !DB::val('SELECT 1 FROM jurusan WHERE id = ?', [$data['jurusan_id']])) {
-                $data['jurusan_id'] = null;
-            }
-
+            [$data, $errors] = self::bacaInput($id);
             if (!$errors) {
-                $foto = Arsip::simpan('foto', 'foto', ['jpg', 'png'], Arsip::MAKS_FOTO_MB);
-                if (is_string($foto)) {
-                    $errors['foto'] = $foto;
-                }
+                $errors = self::simpanFoto($data, $row);
             }
             if (!$errors) {
-                $lama = $row['foto'] ?? null;
-                if (is_array($foto)) {
-                    $data['foto'] = $foto[0];
-                } elseif (input('hapus_foto')) {
-                    $data['foto'] = null;
-                }
                 $data['updated_at'] = now();
                 if ($row) {
                     DB::update('pegawai', $data, 'id = ?', [$id]);
+                    PegawaiLog::catat($id, $row, $data, 'form');
                     flash('success', 'Data ' . $data['nama'] . ' diperbarui.');
                 } else {
                     $data['created_at'] = now();
                     $id = DB::insert('pegawai', $data);
                     flash('success', 'Data ' . $data['nama'] . ' ditambahkan. Lengkapi arsip SK di bawah ini.');
                 }
-                if (array_key_exists('foto', $data) && $lama && $lama !== $data['foto']) {
-                    Arsip::hapus($lama);
-                }
+                self::hapusFotoLama($data, $row);
                 redirect('pegawai/lihat', ['id' => $id]);
             }
         }
@@ -215,6 +167,89 @@ final class PegawaiController
             'errors'  => $errors,
             'jurusan' => DB::all('SELECT id, kode, nama FROM jurusan ORDER BY kode'),
         ]);
+    }
+
+    /**
+     * Baca isian formulir data pegawai. $kolom membatasi isian yang diambil (mis. untuk pembaruan mandiri).
+     * @return array{0: array, 1: array<string,string>} [data, kesalahan]
+     */
+    public static function bacaInput(int $id, ?array $kolom = null, array $lama = []): array
+    {
+        $digit = static fn(string $k): ?string => ($v = preg_replace('/\D+/', '', (string)input($k))) !== '' ? $v : null;
+        $teks = static fn(string $k, int $max = 150): ?string => ($v = mb_substr((string)input($k), 0, $max)) !== '' ? $v : null;
+        $data = [
+            'jenis'              => isset(JENIS_PEGAWAI[input('jenis')]) ? input('jenis') : 'guru',
+            'nama'               => mb_substr((string)input('nama'), 0, 150),
+            'gelar_depan'        => $teks('gelar_depan', 30),
+            'gelar_belakang'     => $teks('gelar_belakang', 60),
+            'nip'                => $digit('nip'),
+            'nuptk'              => $digit('nuptk'),
+            'nik'                => $digit('nik'),
+            'jenis_kelamin'      => input('jenis_kelamin') === 'P' ? 'P' : 'L',
+            'tempat_lahir'       => $teks('tempat_lahir', 100),
+            'tanggal_lahir'      => tanggal_db(input('tanggal_lahir')),
+            'agama'              => in_array(input('agama'), AGAMA, true) ? input('agama') : null,
+            'status_kawin'       => in_array(input('status_kawin'), STATUS_KAWIN, true) ? input('status_kawin') : null,
+            'alamat'             => $teks('alamat', 500),
+            'telepon'            => $teks('telepon', 30),
+            'email'              => $teks('email'),
+            'pendidikan'         => in_array(input('pendidikan'), PENDIDIKAN, true) ? input('pendidikan') : null,
+            'prodi'              => $teks('prodi'),
+            'perguruan_tinggi'   => $teks('perguruan_tinggi'),
+            'tahun_lulus'        => int_or_null(input('tahun_lulus')),
+            'status_kepegawaian' => isset(STATUS_PEGAWAI[input('status_kepegawaian')]) ? input('status_kepegawaian') : 'honorer',
+            'pangkat_golongan'   => $teks('pangkat_golongan', 60),
+            'jabatan'            => $teks('jabatan', 100),
+            'mapel'              => $teks('mapel'),
+            'jurusan_id'         => int_or_null(input('jurusan_id')),
+            'tmt_kerja'          => tanggal_db(input('tmt_kerja')),
+            'aktif'              => input('aktif') ? 1 : 0,
+            'keterangan'         => $teks('keterangan', 1000),
+        ];
+        if ($kolom !== null) {
+            $data = array_intersect_key($data, array_flip($kolom));
+        }
+        // Validasi atas data lengkap (data lama + isian baru), agar aturan bersama tetap berlaku.
+        $errors = self::validasi(array_merge($lama, $data), $id);
+        foreach (['tanggal_lahir' => 'Tanggal lahir tidak valid.', 'tmt_kerja' => 'Tanggal tidak valid.'] as $k => $pesan) {
+            if (array_key_exists($k, $data) && trim((string)input($k)) !== '' && $data[$k] === null) {
+                $errors[$k] = $pesan;
+            }
+        }
+        if (($data['jurusan_id'] ?? null) !== null && !DB::val('SELECT 1 FROM jurusan WHERE id = ?', [$data['jurusan_id']])) {
+            $data['jurusan_id'] = null;
+        }
+        return [$data, $errors];
+    }
+
+    /** Simpan unggahan pas foto ke $data (atau tandai dihapus). Mengembalikan kesalahan bila ada. */
+    public static function simpanFoto(array &$data, ?array $row): array
+    {
+        $foto = Arsip::simpan('foto', 'foto', ['jpg', 'png'], Arsip::MAKS_FOTO_MB);
+        if (is_string($foto)) {
+            return ['foto' => $foto];
+        }
+        if (is_array($foto)) {
+            $data['foto'] = $foto[0];
+        } elseif (input('hapus_foto') && !empty($row['foto'])) {
+            $data['foto'] = null;
+        }
+        return [];
+    }
+
+    /** Hapus berkas foto lama dari disk setelah foto diganti/dihapus. */
+    public static function hapusFotoLama(array $data, ?array $row): void
+    {
+        $lama = $row['foto'] ?? null;
+        if (array_key_exists('foto', $data) && $lama && $lama !== $data['foto']) {
+            Arsip::hapus($lama);
+        }
+    }
+
+    /** Boleh melihat data pegawai ini: pengelola/pimpinan, atau pegawai itu sendiri. */
+    private static function bolehLihat(int $id): bool
+    {
+        return has_role(...ROLES_KEPEGAWAIAN_LIHAT) || ($id > 0 && pegawai_saya_id() === $id);
     }
 
     /**
@@ -264,6 +299,7 @@ final class PegawaiController
             DB::exec('DELETE FROM sk_pengangkatan WHERE pegawai_id = ?', [$p['id']]);
             DB::exec('DELETE FROM sk_mengajar WHERE pegawai_id = ?', [$p['id']]);
             DB::exec('UPDATE users SET pegawai_id = NULL WHERE pegawai_id = ?', [$p['id']]);
+            DB::exec('DELETE FROM pegawai_log WHERE pegawai_id = ?', [$p['id']]);
             DB::exec('DELETE FROM pegawai WHERE id = ?', [$p['id']]);
         });
         Arsip::hapus($p['foto']);
@@ -277,7 +313,9 @@ final class PegawaiController
     /** Foto pegawai (hanya untuk pengguna yang berhak). */
     public static function foto(): void
     {
-        self::guardLihat();
+        if (!self::bolehLihat((int)query('id'))) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
         $p = self::ambil((int)query('id'));
         Arsip::kirim($p['foto'], 'foto-' . $p['nama']);
     }
@@ -304,7 +342,9 @@ final class PegawaiController
     /** Laporan: biodata lengkap satu guru/karyawan beserta riwayat SK (cetak). */
     public static function biodata(): void
     {
-        self::guardLihat();
+        if (!self::bolehLihat((int)query('id'))) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
         $p = self::ambil((int)query('id'));
         view('pegawai/cetak_biodata', [
             'title'  => 'Biodata ' . nama_gelar($p),
